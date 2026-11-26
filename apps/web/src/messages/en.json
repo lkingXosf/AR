@@ -334,5 +334,27 @@
     "realSize": "Real size: {width} cm wide",
     "error": "Could not load the 3D model.",
     "alt": "3D model of {name}"
+  },
+  "qrCodes": {
+    "description": "One QR code per table, always opening the latest version of your menu.",
+    "generalCode": "General QR code",
+    "generalHint": "For your window, flyers or counter.",
+    "tables": "Tables",
+    "addTables": "Add tables",
+    "from": "From table",
+    "to": "to table",
+    "add": "Add",
+    "tableLabel": "Table {label}",
+    "remove": "Remove",
+    "downloadPng": "PNG",
+    "downloadPdf": "Download printable PDF",
+    "generating": "Generating…",
+    "noTables": "No tables yet: add your tables to generate their QR codes.",
+    "scanTitle": "Scan to see the menu",
+    "scanSubtitle": "Scannez pour voir le menu · امسح لرؤية القائمة",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "rangeInvalid": "Invalid table range (1 to 500).",
+    "notPublished": "This restaurant is not published yet: QR codes will lead to a “menu not found” page until it is."
   }
 }

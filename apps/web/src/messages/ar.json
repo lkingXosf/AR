@@ -334,5 +334,27 @@
     "realSize": "الحجم الحقيقي: {width} سم عرضًا",
     "error": "تعذّر تحميل النموذج ثلاثي الأبعاد.",
     "alt": "نموذج ثلاثي الأبعاد لـ{name}"
+  },
+  "qrCodes": {
+    "description": "رمز QR لكل طاولة، يفتح دائمًا أحدث نسخة من قائمتك.",
+    "generalCode": "رمز QR العام",
+    "generalHint": "للواجهة أو المنشورات أو المنضدة.",
+    "tables": "الطاولات",
+    "addTables": "إضافة طاولات",
+    "from": "من الطاولة",
+    "to": "إلى الطاولة",
+    "add": "إضافة",
+    "tableLabel": "الطاولة {label}",
+    "remove": "إزالة",
+    "downloadPng": "PNG",
+    "downloadPdf": "تنزيل ملف PDF للطباعة",
+    "generating": "جارٍ الإنشاء…",
+    "noTables": "لا توجد طاولات بعد: أضف طاولاتك لإنشاء رموز QR الخاصة بها.",
+    "scanTitle": "امسح لرؤية القائمة",
+    "scanSubtitle": "Scannez pour voir le menu · Scan to see the menu",
+    "copyLink": "نسخ الرابط",
+    "copied": "تم نسخ الرابط",
+    "rangeInvalid": "نطاق طاولات غير صالح (من 1 إلى 500).",
+    "notPublished": "هذا المطعم غير منشور بعد: ستقود رموز QR إلى صفحة «القائمة غير موجودة» إلى أن يُنشر."
   }
 }

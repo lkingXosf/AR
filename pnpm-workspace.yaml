@@ -6,5 +6,8 @@ packages:
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  # Dépendances de l'extracteur de messages de next-intl (non utilisé) : binaires précompilés.
+  "@parcel/watcher": false
+  "@swc/core": false
   # Binaire natif utilisé par tsx et drizzle-kit.
   esbuild: true

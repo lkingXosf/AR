@@ -6,8 +6,8 @@
 | ----------- | -------------------------------------------------------------------- |
 | Monorepo    | pnpm workspaces                                                      |
 | App web     | Next.js (App Router, `src/`), React, TypeScript strict               |
-| UI          | Tailwind CSS (shadcn/ui à venir)                                     |
-| i18n        | fr, ar (RTL), en, routes préfixées `/[locale]` (next-intl à venir)   |
+| UI          | Tailwind CSS v4 + shadcn/ui (radix-ui, lucide), voir docs/design.md  |
+| i18n        | next-intl : fr, ar (RTL), en, routes préfixées `/[locale]`           |
 | Base        | MySQL 8 (Hostinger en production, Docker en local)                   |
 | ORM         | Drizzle ORM (driver mysql2), migrations SQL via drizzle-kit          |
 | Auth        | Better Auth : email + mot de passe, plugin organization              |
@@ -49,7 +49,7 @@ lib/
   auth/       # server.ts (Better Auth), client.ts, permissions.ts (rôles)
   storage/    # StorageDriver, pilote local, pilote S3 (à venir)
   env.ts      # Variables d'environnement validées par Zod
-i18n/         # Configuration des langues
+i18n/         # Langues (config.ts), routage next-intl (routing.ts, request.ts, navigation.ts)
 messages/     # Traductions fr / ar / en
 proxy.ts      # Proxy Next.js (ex-middleware) : langue + redirection login
 ```
@@ -120,7 +120,7 @@ Les rôles d'organisation sont gérés par le plugin organization de Better Auth
 | `/api/webhooks/payments` | —             | Webhooks du fournisseur de paiement      |
 | `/api/webhooks/gpu`      | —             | Résultats du worker de génération 3D     |
 
-Les URL sans langue sont redirigées vers `/fr`. Sans cookie de session, `/[locale]/app/*` et `/[locale]/admin/*` redirigent vers `/[locale]/login` (contrôle léger ; la vraie vérification est faite côté serveur).
+Les URL sans langue sont redirigées vers la langue du cookie `NEXT_LOCALE`, sinon celle du navigateur, sinon `/fr` (next-intl). Sans cookie de session, `/[locale]/app/*` et `/[locale]/admin/*` redirigent vers `/[locale]/login` (contrôle léger ; la vraie vérification est faite côté serveur).
 
 ## Tâches longues
 

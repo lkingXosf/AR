@@ -1,6 +1,7 @@
 "use client";
 
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
@@ -12,21 +13,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export type ThemeToggleLabels = {
-  toggle: string;
-  light: string;
-  dark: string;
-  system: string;
-};
-
-/** Sélecteur de thème. Les libellés sont fournis par l'appelant (traductions). */
-export function ThemeToggle({ labels }: { labels: ThemeToggleLabels }) {
+/** Sélecteur de thème clair / sombre / système. */
+export function ThemeToggle() {
+  const t = useTranslations("theme");
   const { theme, setTheme } = useTheme();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={labels.toggle}>
+        <Button variant="ghost" size="icon" aria-label={t("toggle")} className="relative">
           <SunIcon className="scale-100 rotate-0 transition-transform dark:scale-0 dark:-rotate-90" />
           <MoonIcon className="absolute scale-0 rotate-90 transition-transform dark:scale-100 dark:rotate-0" />
         </Button>
@@ -34,13 +29,13 @@ export function ThemeToggle({ labels }: { labels: ThemeToggleLabels }) {
       <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
           <DropdownMenuRadioItem value="light">
-            <SunIcon /> {labels.light}
+            <SunIcon /> {t("light")}
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="dark">
-            <MoonIcon /> {labels.dark}
+            <MoonIcon /> {t("dark")}
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="system">
-            <MonitorIcon /> {labels.system}
+            <MonitorIcon /> {t("system")}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>

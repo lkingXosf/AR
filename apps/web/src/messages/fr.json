@@ -1,1 +1,37 @@
-{}
+{
+  "metadata": {
+    "title": "AR Menu",
+    "description": "Menus de restaurant en réalité augmentée"
+  },
+  "common": {
+    "appName": "AR Menu",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "close": "Fermer",
+    "back": "Retour",
+    "loading": "Chargement…",
+    "search": "Rechercher",
+    "optional": "facultatif",
+    "language": "Langue",
+    "skipToContent": "Aller au contenu"
+  },
+  "theme": {
+    "toggle": "Changer le thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "errors": {
+    "INVALID_INPUT": "Certaines informations sont invalides. Vérifiez le formulaire.",
+    "UNAUTHENTICATED": "Votre session a expiré. Reconnectez-vous.",
+    "FORBIDDEN": "Vous n'avez pas les droits pour cette action.",
+    "NOT_FOUND": "Élément introuvable.",
+    "NOT_IMPLEMENTED": "Cette fonctionnalité arrive bientôt.",
+    "RATE_LIMITED": "Trop de tentatives. Réessayez dans un instant.",
+    "QUOTA_EXCEEDED": "Limite de votre abonnement atteinte.",
+    "UNKNOWN": "Une erreur est survenue. Réessayez."
+  }
+}

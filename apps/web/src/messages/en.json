@@ -33,5 +33,137 @@
     "RATE_LIMITED": "Too many attempts. Please try again shortly.",
     "QUOTA_EXCEEDED": "You have reached your plan limit.",
     "UNKNOWN": "Something went wrong. Please try again."
+  },
+  "nav": {
+    "features": "Features",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "contact": "Contact",
+    "login": "Sign in",
+    "signup": "Try it free",
+    "openMenu": "Open menu",
+    "dashboard": "My workspace"
+  },
+  "footer": {
+    "tagline": "Your restaurant menu, in 3D on your guests' table.",
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal notice",
+    "privacy": "Privacy",
+    "rights": "All rights reserved."
+  },
+  "home": {
+    "metaTitle": "Augmented reality restaurant menus",
+    "eyebrow": "Digital menu + augmented reality",
+    "title": "Your dishes, in 3D on the table before they're even ordered",
+    "subtitle": "Digitize your menu in minutes, show every dish in augmented reality and let guests order with their eyes. A QR code is all it takes, no app to install.",
+    "ctaPrimary": "Create my menu",
+    "ctaSecondary": "See an example",
+    "trust": "No commitment · FR / العربية / EN",
+    "mockDish": "Lamb tagine with prunes",
+    "mockPrice": "145 MAD",
+    "mockAr": "View on my table",
+    "featuresTitle": "Everything you need for a mouth-watering menu",
+    "featuresSubtitle": "One tool to create, translate and share your menu.",
+    "features": {
+      "ar": {
+        "title": "Dishes in augmented reality",
+        "body": "Guests place the dish at real size on their table, from their phone, with no app."
+      },
+      "import": {
+        "title": "AI menu import",
+        "body": "Photo, PDF or spreadsheet: AI reads your current menu and creates categories, dishes and prices. You just review."
+      },
+      "languages": {
+        "title": "Three languages, Arabic included",
+        "body": "French, Arabic and English, with a carefully crafted right-to-left layout for Arabic."
+      },
+      "qr": {
+        "title": "Print-ready QR codes",
+        "body": "One QR code per table, as a PDF, always pointing to the latest version of your menu."
+      },
+      "realtime": {
+        "title": "Instant updates",
+        "body": "Sold out? Turn a dish off in one tap and it disappears from the menu right away."
+      },
+      "analytics": {
+        "title": "Useful insights",
+        "body": "See which dishes get the most views and which ones guests look at in 3D."
+      }
+    },
+    "howTitle": "Live in three steps",
+    "steps": {
+      "import": {
+        "title": "Import your menu",
+        "body": "Send a photo or PDF of your menu, or type it in directly."
+      },
+      "models": {
+        "title": "Add your dishes in 3D",
+        "body": "Attach a 3D model to the dishes that deserve to be seen from every angle."
+      },
+      "share": {
+        "title": "Place the QR codes",
+        "body": "Print the QR codes, put them on the tables: your menu is live."
+      }
+    },
+    "ctaTitle": "Ready to make your guests' mouths water?",
+    "ctaBody": "Create your menu for free, no credit card required.",
+    "ctaButton": "Get started"
+  },
+  "pricing": {
+    "metaTitle": "Pricing",
+    "title": "Simple pricing that fits your restaurant",
+    "subtitle": "Start for free, upgrade when you need to.",
+    "provisional": "Indicative pricing during the launch phase.",
+    "perMonth": "/ month",
+    "popular": "Most popular",
+    "choose": "Choose {plan}",
+    "contactUs": "Contact us",
+    "plans": {
+      "free": {
+        "name": "Starter",
+        "description": "To try it out with a first menu.",
+        "features": "1 restaurant|Up to 30 dishes|3 dishes in augmented reality|Unlimited QR codes"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "For a restaurant that wants to show everything.",
+        "features": "1 restaurant|Unlimited dishes|50 dishes in augmented reality|AI menu import|Analytics"
+      },
+      "business": {
+        "name": "Business",
+        "description": "For groups and chains.",
+        "features": "Up to 10 restaurants|Unlimited dishes|Unlimited augmented reality|Team and roles|Dedicated support"
+      }
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "app": {
+        "q": "Do my guests need to install an app?",
+        "a": "No. The menu opens in the phone's browser after scanning the QR code, augmented reality included."
+      },
+      "models": {
+        "q": "How do I get 3D models of my dishes?",
+        "a": "You can upload your own .glb files. Automatic generation from photos is coming soon."
+      },
+      "cancel": {
+        "q": "Can I change plans?",
+        "a": "Yes, at any time, from your workspace. The change takes effect immediately."
+      }
+    }
+  },
+  "contact": {
+    "metaTitle": "Contact",
+    "title": "Let's talk about your restaurant",
+    "subtitle": "A question, a demo, a group of restaurants? Write to us, we reply within 24 hours.",
+    "name": "Name",
+    "email": "Email",
+    "restaurant": "Restaurant",
+    "message": "Message",
+    "send": "Send",
+    "sent": "Your email app will open with your message.",
+    "emailLabel": "By email",
+    "hoursLabel": "Hours",
+    "hours": "Monday to Friday, 9 am – 6 pm"
   }
 }

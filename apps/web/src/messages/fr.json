@@ -33,5 +33,137 @@
     "RATE_LIMITED": "Trop de tentatives. Réessayez dans un instant.",
     "QUOTA_EXCEEDED": "Limite de votre abonnement atteinte.",
     "UNKNOWN": "Une erreur est survenue. Réessayez."
+  },
+  "nav": {
+    "features": "Fonctionnalités",
+    "howItWorks": "Comment ça marche",
+    "pricing": "Tarifs",
+    "contact": "Contact",
+    "login": "Se connecter",
+    "signup": "Essayer gratuitement",
+    "openMenu": "Ouvrir le menu",
+    "dashboard": "Mon espace"
+  },
+  "footer": {
+    "tagline": "Le menu de votre restaurant, en 3D sur la table de vos clients.",
+    "product": "Produit",
+    "company": "Société",
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité",
+    "rights": "Tous droits réservés."
+  },
+  "home": {
+    "metaTitle": "Menus de restaurant en réalité augmentée",
+    "eyebrow": "Menu digital + réalité augmentée",
+    "title": "Vos plats, en 3D sur la table avant même d'être commandés",
+    "subtitle": "Digitalisez votre menu en quelques minutes, montrez chaque plat en réalité augmentée et laissez vos clients choisir avec les yeux. Un QR code suffit, sans application à installer.",
+    "ctaPrimary": "Créer mon menu",
+    "ctaSecondary": "Voir un exemple",
+    "trust": "Sans engagement · FR / العربية / EN",
+    "mockDish": "Tajine d'agneau aux pruneaux",
+    "mockPrice": "145 MAD",
+    "mockAr": "Voir sur ma table",
+    "featuresTitle": "Tout ce qu'il faut pour un menu qui donne faim",
+    "featuresSubtitle": "Un seul outil pour créer, traduire et partager votre menu.",
+    "features": {
+      "ar": {
+        "title": "Plats en réalité augmentée",
+        "body": "Vos clients posent le plat en taille réelle sur leur table, depuis leur téléphone, sans application."
+      },
+      "import": {
+        "title": "Import de menu par IA",
+        "body": "Photo, PDF ou tableur : l'IA lit votre menu actuel et crée catégories, plats et prix. Vous n'avez plus qu'à vérifier."
+      },
+      "languages": {
+        "title": "Trois langues, arabe compris",
+        "body": "Français, arabe et anglais, avec une mise en page de droite à gauche soignée pour l'arabe."
+      },
+      "qr": {
+        "title": "QR codes prêts à imprimer",
+        "body": "Un QR code par table, en PDF, qui renvoie toujours vers la dernière version de votre menu."
+      },
+      "realtime": {
+        "title": "Mises à jour instantanées",
+        "body": "Un plat en rupture ? Désactivez-le en un geste, il disparaît du menu immédiatement."
+      },
+      "analytics": {
+        "title": "Statistiques utiles",
+        "body": "Découvrez les plats les plus consultés et ceux que vos clients regardent en 3D."
+      }
+    },
+    "howTitle": "En ligne en trois étapes",
+    "steps": {
+      "import": {
+        "title": "Importez votre menu",
+        "body": "Envoyez une photo ou un PDF de votre carte, ou saisissez-la directement."
+      },
+      "models": {
+        "title": "Ajoutez vos plats en 3D",
+        "body": "Associez un modèle 3D aux plats qui méritent d'être vus sous tous les angles."
+      },
+      "share": {
+        "title": "Posez les QR codes",
+        "body": "Imprimez les QR codes, placez-les sur les tables : votre menu est en ligne."
+      }
+    },
+    "ctaTitle": "Prêt à faire saliver vos clients ?",
+    "ctaBody": "Créez votre menu gratuitement, sans carte bancaire.",
+    "ctaButton": "Commencer maintenant"
+  },
+  "pricing": {
+    "metaTitle": "Tarifs",
+    "title": "Des tarifs simples, adaptés à votre restaurant",
+    "subtitle": "Commencez gratuitement, passez à la formule supérieure quand vous en avez besoin.",
+    "provisional": "Tarifs indicatifs pendant la phase de lancement.",
+    "perMonth": "/ mois",
+    "popular": "Le plus choisi",
+    "choose": "Choisir {plan}",
+    "contactUs": "Nous contacter",
+    "plans": {
+      "free": {
+        "name": "Découverte",
+        "description": "Pour tester avec un premier menu.",
+        "features": "1 restaurant|Jusqu'à 30 plats|3 plats en réalité augmentée|QR codes illimités"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Pour un restaurant qui veut tout montrer.",
+        "features": "1 restaurant|Plats illimités|50 plats en réalité augmentée|Import de menu par IA|Statistiques"
+      },
+      "business": {
+        "name": "Business",
+        "description": "Pour les groupes et les chaînes.",
+        "features": "Jusqu'à 10 restaurants|Plats illimités|Réalité augmentée illimitée|Équipe et rôles|Accompagnement dédié"
+      }
+    },
+    "faqTitle": "Questions fréquentes",
+    "faq": {
+      "app": {
+        "q": "Mes clients doivent-ils installer une application ?",
+        "a": "Non. Le menu s'ouvre dans le navigateur du téléphone après avoir scanné le QR code, réalité augmentée comprise."
+      },
+      "models": {
+        "q": "Comment obtenir les modèles 3D de mes plats ?",
+        "a": "Vous pouvez importer vos propres fichiers .glb. La génération automatique à partir de photos arrive bientôt."
+      },
+      "cancel": {
+        "q": "Puis-je changer de formule ?",
+        "a": "Oui, à tout moment, depuis votre espace. Le changement prend effet immédiatement."
+      }
+    }
+  },
+  "contact": {
+    "metaTitle": "Contact",
+    "title": "Parlons de votre restaurant",
+    "subtitle": "Une question, une démo, un groupe de restaurants ? Écrivez-nous, nous répondons sous 24 h.",
+    "name": "Nom",
+    "email": "E-mail",
+    "restaurant": "Restaurant",
+    "message": "Message",
+    "send": "Envoyer",
+    "sent": "Votre messagerie va s'ouvrir avec votre message.",
+    "emailLabel": "Par e-mail",
+    "hoursLabel": "Horaires",
+    "hours": "Du lundi au vendredi, 9 h – 18 h"
   }
 }

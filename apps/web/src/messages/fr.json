@@ -314,5 +314,25 @@
     "badge": "Démo",
     "notice": "Espace de démonstration : rien n'est enregistré, rechargez la page pour repartir de zéro.",
     "admin": "Back-office"
+  },
+  "publicMenu": {
+    "categories": "Catégories",
+    "unavailable": "Épuisé",
+    "view3d": "Voir en 3D",
+    "emptyTitle": "Le menu arrive bientôt",
+    "emptyBody": "Ce restaurant prépare son menu en ligne. Revenez dans un instant !",
+    "poweredBy": "Menu propulsé par AR Menu",
+    "notFoundTitle": "Menu introuvable",
+    "notFoundBody": "Ce menu n'existe pas ou n'est pas encore publié. Vérifiez le QR code.",
+    "translationMissing": "Ce plat n'est pas encore traduit dans votre langue."
+  },
+  "arViewer": {
+    "viewOnTable": "Voir sur ma table",
+    "loading": "Chargement du plat en 3D…",
+    "hint": "Faites glisser pour tourner le plat, pincez pour zoomer.",
+    "unsupported": "La réalité augmentée n'est pas disponible sur cet appareil : vous pouvez tout de même faire tourner le plat en 3D.",
+    "realSize": "Taille réelle : {width} cm de large",
+    "error": "Impossible de charger le modèle 3D.",
+    "alt": "Modèle 3D de {name}"
   }
 }

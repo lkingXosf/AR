@@ -314,5 +314,25 @@
     "badge": "Demo",
     "notice": "Demo workspace: nothing is saved, reload the page to start over.",
     "admin": "Back office"
+  },
+  "publicMenu": {
+    "categories": "Categories",
+    "unavailable": "Sold out",
+    "view3d": "View in 3D",
+    "emptyTitle": "The menu is coming soon",
+    "emptyBody": "This restaurant is preparing its online menu. Check back shortly!",
+    "poweredBy": "Menu powered by AR Menu",
+    "notFoundTitle": "Menu not found",
+    "notFoundBody": "This menu does not exist or is not published yet. Please check the QR code.",
+    "translationMissing": "This dish is not translated into your language yet."
+  },
+  "arViewer": {
+    "viewOnTable": "View on my table",
+    "loading": "Loading the dish in 3D…",
+    "hint": "Drag to rotate the dish, pinch to zoom.",
+    "unsupported": "Augmented reality is not available on this device, but you can still rotate the dish in 3D.",
+    "realSize": "Real size: {width} cm wide",
+    "error": "Could not load the 3D model.",
+    "alt": "3D model of {name}"
   }
 }

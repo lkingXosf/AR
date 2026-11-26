@@ -211,5 +211,50 @@
     "submit": "Create my workspace",
     "slugTaken": "This address is already taken, please choose another one.",
     "slugInvalid": "Use only lowercase letters, numbers and dashes."
+  },
+  "dashboard": {
+    "nav": {
+      "overview": "Overview",
+      "menu": "Menu",
+      "models": "3D models",
+      "qrCodes": "QR codes",
+      "import": "AI import",
+      "analytics": "Analytics",
+      "restaurantSettings": "Settings",
+      "billing": "Subscription",
+      "team": "Team",
+      "restaurantSection": "Restaurant",
+      "organizationSection": "Organization"
+    },
+    "openSidebar": "Open navigation",
+    "restaurantSwitcher": {
+      "label": "Restaurant",
+      "placeholder": "Choose a restaurant",
+      "none": "No restaurant"
+    },
+    "orgSwitcher": {
+      "label": "Organizations",
+      "create": "New organization"
+    },
+    "userMenu": {
+      "label": "My account"
+    },
+    "viewPublicMenu": "View public menu",
+    "published": "Published",
+    "draft": "Draft",
+    "overview": {
+      "title": "Hello 👋",
+      "subtitle": "Pick a restaurant to manage its menu.",
+      "restaurants": "Your restaurants",
+      "languages": "{count, plural, =1 {1 language} other {# languages}}",
+      "open": "Manage",
+      "emptyTitle": "No restaurant yet",
+      "emptyBody": "Create your first restaurant to start building your menu.",
+      "create": "Create a restaurant"
+    },
+    "comingSoon": {
+      "title": "Coming soon",
+      "body": "This section is coming in a future release."
+    }
   }
 }

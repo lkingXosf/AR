@@ -211,5 +211,50 @@
     "submit": "إنشاء مساحتي",
     "slugTaken": "هذا العنوان مستخدم، يرجى اختيار عنوان آخر.",
     "slugInvalid": "استخدم فقط أحرفًا لاتينية صغيرة وأرقامًا وشرطات."
+  },
+  "dashboard": {
+    "nav": {
+      "overview": "نظرة عامة",
+      "menu": "القائمة",
+      "models": "النماذج ثلاثية الأبعاد",
+      "qrCodes": "رموز QR",
+      "import": "الاستيراد الذكي",
+      "analytics": "الإحصائيات",
+      "restaurantSettings": "الإعدادات",
+      "billing": "الاشتراك",
+      "team": "الفريق",
+      "restaurantSection": "المطعم",
+      "organizationSection": "المؤسسة"
+    },
+    "openSidebar": "فتح التنقل",
+    "restaurantSwitcher": {
+      "label": "المطعم",
+      "placeholder": "اختر مطعمًا",
+      "none": "لا يوجد مطعم"
+    },
+    "orgSwitcher": {
+      "label": "المؤسسات",
+      "create": "مؤسسة جديدة"
+    },
+    "userMenu": {
+      "label": "حسابي"
+    },
+    "viewPublicMenu": "عرض القائمة العامة",
+    "published": "منشور",
+    "draft": "مسودة",
+    "overview": {
+      "title": "مرحبًا 👋",
+      "subtitle": "اختر مطعمًا لإدارة قائمته.",
+      "restaurants": "مطاعمك",
+      "languages": "{count, plural, =1 {لغة واحدة} =2 {لغتان} few {# لغات} many {# لغة} other {# لغة}}",
+      "open": "إدارة",
+      "emptyTitle": "لا توجد مطاعم بعد",
+      "emptyBody": "أنشئ مطعمك الأول لتبدأ في بناء قائمتك.",
+      "create": "إنشاء مطعم"
+    },
+    "comingSoon": {
+      "title": "قريبًا",
+      "body": "هذا القسم قادم في إصدار لاحق."
+    }
   }
 }

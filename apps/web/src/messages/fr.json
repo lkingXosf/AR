@@ -211,5 +211,50 @@
     "submit": "Créer mon espace",
     "slugTaken": "Cette adresse est déjà prise, choisissez-en une autre.",
     "slugInvalid": "Utilisez uniquement des lettres minuscules, des chiffres et des tirets."
+  },
+  "dashboard": {
+    "nav": {
+      "overview": "Vue d'ensemble",
+      "menu": "Menu",
+      "models": "Modèles 3D",
+      "qrCodes": "QR codes",
+      "import": "Import IA",
+      "analytics": "Statistiques",
+      "restaurantSettings": "Paramètres",
+      "billing": "Abonnement",
+      "team": "Équipe",
+      "restaurantSection": "Restaurant",
+      "organizationSection": "Organisation"
+    },
+    "openSidebar": "Ouvrir la navigation",
+    "restaurantSwitcher": {
+      "label": "Restaurant",
+      "placeholder": "Choisir un restaurant",
+      "none": "Aucun restaurant"
+    },
+    "orgSwitcher": {
+      "label": "Organisations",
+      "create": "Nouvelle organisation"
+    },
+    "userMenu": {
+      "label": "Mon compte"
+    },
+    "viewPublicMenu": "Voir le menu public",
+    "published": "Publié",
+    "draft": "Brouillon",
+    "overview": {
+      "title": "Bonjour 👋",
+      "subtitle": "Choisissez un restaurant pour gérer son menu.",
+      "restaurants": "Vos restaurants",
+      "languages": "{count, plural, =1 {1 langue} other {# langues}}",
+      "open": "Gérer",
+      "emptyTitle": "Aucun restaurant pour l'instant",
+      "emptyBody": "Créez votre premier restaurant pour commencer à construire votre menu.",
+      "create": "Créer un restaurant"
+    },
+    "comingSoon": {
+      "title": "Bientôt disponible",
+      "body": "Cette section arrive dans une prochaine version."
+    }
   }
 }

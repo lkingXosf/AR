@@ -8,7 +8,7 @@ import { routing } from "@/i18n/routing";
 /**
  * Proxy Next.js (ex-`middleware.ts`, renommé `proxy.ts` depuis Next 16).
  *
- * 1. Redirige vers /[locale]/login les espaces /app/* et /admin/* sans cookie de session.
+ * 1. Redirige vers /[locale]/login les espaces /app/*, /admin/* et /onboarding sans cookie de session.
  * 2. Délègue le reste à next-intl : une URL sans langue est redirigée vers la langue du
  *    cookie NEXT_LOCALE, sinon du navigateur, sinon /fr.
  *
@@ -16,7 +16,7 @@ import { routing } from "@/i18n/routing";
  * Ce n'est PAS un contrôle d'accès : la vraie vérification est faite côté serveur par
  * requireTenant() / requireSuperAdmin() (src/lib/db/tenant.ts) dans chaque page et action.
  */
-const PROTECTED_SECTIONS = new Set(["app", "admin"]);
+const PROTECTED_SECTIONS = new Set(["app", "admin", "onboarding"]);
 
 const intlMiddleware = createIntlMiddleware(routing);
 

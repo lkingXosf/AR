@@ -111,7 +111,11 @@ Les rôles d'organisation sont gérés par le plugin organization de Better Auth
 | Route                    | Groupe        | Rôle                                     |
 | ------------------------ | ------------- | ---------------------------------------- |
 | `/[locale]`              | `(marketing)` | Site vitrine                             |
-| `/[locale]/login`        | `(auth)`      | Connexion / inscription                  |
+| `/[locale]/login`        | `(auth)`      | Connexion                                |
+| `/[locale]/signup`       | `(auth)`      | Inscription                              |
+| `/[locale]/onboarding`   | `(auth)`      | Création de la 1re organisation          |
+| `/[locale]/pricing`      | `(marketing)` | Tarifs                                   |
+| `/[locale]/contact`      | `(marketing)` | Contact                                  |
 | `/[locale]/m/[slug]`     | `(public)`    | Menu public d'un restaurant (QR code)    |
 | `/[locale]/app/[org]`    | `(dashboard)` | Dashboard d'une organisation             |
 | `/[locale]/admin`        | `(admin)`     | Back-office `super_admin`                |
@@ -120,7 +124,7 @@ Les rôles d'organisation sont gérés par le plugin organization de Better Auth
 | `/api/webhooks/payments` | —             | Webhooks du fournisseur de paiement      |
 | `/api/webhooks/gpu`      | —             | Résultats du worker de génération 3D     |
 
-Les URL sans langue sont redirigées vers la langue du cookie `NEXT_LOCALE`, sinon celle du navigateur, sinon `/fr` (next-intl). Sans cookie de session, `/[locale]/app/*` et `/[locale]/admin/*` redirigent vers `/[locale]/login` (contrôle léger ; la vraie vérification est faite côté serveur).
+Les URL sans langue sont redirigées vers la langue du cookie `NEXT_LOCALE`, sinon celle du navigateur, sinon `/fr` (next-intl). Sans cookie de session, `/[locale]/app/*`, `/[locale]/admin/*` et `/[locale]/onboarding` redirigent vers `/[locale]/login` (contrôle léger ; la vraie vérification est faite côté serveur).
 
 ## Tâches longues
 

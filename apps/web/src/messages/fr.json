@@ -561,5 +561,35 @@
       "button": "Ouvrir mon espace",
       "help": "Une question ? Répondez simplement à cet e-mail."
     }
+  },
+  "modelGeneration": {
+    "tabUpload": "Importer un .glb",
+    "tabGenerate": "Générer depuis des photos",
+    "intro": "Prenez le plat en photo : notre IA génère son modèle 3D en quelques minutes.",
+    "tipsTitle": "Pour un bon résultat",
+    "tips": "Plat entier dans le cadre, vu légèrement de haut|Lumière naturelle, sans reflets ni ombres dures|Fond neutre et uni (nappe claire, plan de travail)|1 à 4 photos sous des angles différents",
+    "takePhoto": "Prendre une photo",
+    "addPhotos": "Ajouter des photos",
+    "photosHint": "{count, plural, =0 {Aucune photo} =1 {1 photo sur 4} other {# photos sur 4}}",
+    "removePhoto": "Retirer la photo {number}",
+    "dish": "Plat",
+    "chooseDish": "Choisir un plat",
+    "realWidth": "Largeur réelle (cm)",
+    "start": "Générer le modèle 3D",
+    "needPhotoAndDish": "Ajoutez au moins une photo et choisissez le plat.",
+    "status": {
+      "queued": "En file d'attente…",
+      "processing": "Génération du modèle 3D…",
+      "ready": "Modèle prêt : vérifiez l'aperçu",
+      "failed": "La génération a échoué"
+    },
+    "eta": "Environ {minutes, plural, =1 {1 minute} other {# minutes}} restantes",
+    "previewHint": "Faites tourner le modèle : il doit ressembler au plat, sans trous ni déformations.",
+    "accept": "Valider et associer au plat",
+    "retry": "Relancer",
+    "retryNewPhotos": "Reprendre des photos",
+    "accepted": "Modèle 3D associé à « {dish} »",
+    "jobs": "Générations récentes",
+    "noJobs": "Aucune génération pour l'instant."
   }
 }

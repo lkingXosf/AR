@@ -561,5 +561,35 @@
       "button": "Open my workspace",
       "help": "Any questions? Just reply to this email."
     }
+  },
+  "modelGeneration": {
+    "tabUpload": "Upload a .glb",
+    "tabGenerate": "Generate from photos",
+    "intro": "Take a photo of the dish: our AI generates its 3D model in a few minutes.",
+    "tipsTitle": "For a good result",
+    "tips": "Whole dish in frame, seen slightly from above|Natural light, no glare or harsh shadows|Plain, neutral background (light tablecloth, counter)|1 to 4 photos from different angles",
+    "takePhoto": "Take a photo",
+    "addPhotos": "Add photos",
+    "photosHint": "{count, plural, =0 {No photos} =1 {1 of 4 photos} other {# of 4 photos}}",
+    "removePhoto": "Remove photo {number}",
+    "dish": "Dish",
+    "chooseDish": "Choose a dish",
+    "realWidth": "Real width (cm)",
+    "start": "Generate the 3D model",
+    "needPhotoAndDish": "Add at least one photo and choose the dish.",
+    "status": {
+      "queued": "Queued…",
+      "processing": "Generating the 3D model…",
+      "ready": "Model ready: check the preview",
+      "failed": "Generation failed"
+    },
+    "eta": "About {minutes, plural, =1 {1 minute} other {# minutes}} left",
+    "previewHint": "Rotate the model: it should look like the dish, without holes or distortions.",
+    "accept": "Validate and link to the dish",
+    "retry": "Try again",
+    "retryNewPhotos": "Retake photos",
+    "accepted": "3D model linked to “{dish}”",
+    "jobs": "Recent generations",
+    "noJobs": "No generations yet."
   }
 }

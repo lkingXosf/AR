@@ -441,5 +441,32 @@
     "cancel": "Discard",
     "imported": "Menu imported: {count, plural, =1 {1 dish added} other {# dishes added}}.",
     "goToMenu": "View menu"
+  },
+  "analytics": {
+    "description": "How your guests use your menu.",
+    "demoNotice": "Sample statistics: real data will appear as soon as guests start visiting.",
+    "range": "Period",
+    "ranges": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "menuViews": "Menu views",
+    "dishViews": "Dishes viewed",
+    "arOpens": "AR opens",
+    "arRate": "AR rate",
+    "arRateHint": "Share of viewed dishes opened in AR",
+    "vsPrevious": "vs previous period",
+    "up": "up",
+    "down": "down",
+    "viewsOverTime": "Menu views per day",
+    "topArDishes": "Most viewed dishes in AR",
+    "noArData": "No dishes opened in AR in this period.",
+    "showTable": "Show data as a table",
+    "date": "Date",
+    "views": "Views",
+    "dish": "Dish",
+    "opens": "AR opens",
+    "chartLabel": "{title}: {count} data points"
   }
 }

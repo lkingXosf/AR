@@ -441,5 +441,32 @@
     "cancel": "Abandonner",
     "imported": "Menu importé : {count, plural, =1 {1 plat ajouté} other {# plats ajoutés}}.",
     "goToMenu": "Voir le menu"
+  },
+  "analytics": {
+    "description": "Comment vos clients utilisent votre menu.",
+    "demoNotice": "Statistiques d'exemple : les vraies données apparaîtront dès les premières visites.",
+    "range": "Période",
+    "ranges": {
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "90d": "90 jours"
+    },
+    "menuViews": "Vues du menu",
+    "dishViews": "Plats consultés",
+    "arOpens": "Ouvertures en AR",
+    "arRate": "Taux d'AR",
+    "arRateHint": "Part des plats consultés ouverts en AR",
+    "vsPrevious": "vs période précédente",
+    "up": "en hausse",
+    "down": "en baisse",
+    "viewsOverTime": "Vues du menu par jour",
+    "topArDishes": "Plats les plus vus en AR",
+    "noArData": "Aucun plat ouvert en AR sur cette période.",
+    "showTable": "Voir les données en tableau",
+    "date": "Date",
+    "views": "Vues",
+    "dish": "Plat",
+    "opens": "Ouvertures AR",
+    "chartLabel": "{title} : {count} points de données"
   }
 }

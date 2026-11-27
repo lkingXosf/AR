@@ -356,5 +356,28 @@
     "copied": "Link copied",
     "rangeInvalid": "Invalid table range (1 to 500).",
     "notPublished": "This restaurant is not published yet: QR codes will lead to a “menu not found” page until it is."
+  },
+  "models": {
+    "description": "Upload your dishes' 3D models (.glb) and link them to the menu for augmented reality.",
+    "upload": "Upload a .glb model",
+    "uploadHint": ".glb file (binary glTF), up to 15 MB. Tip: a light model (< 5 MB) opens faster on phones.",
+    "dropHere": "Drop a .glb file here or click to choose",
+    "invalidType": "This file is not a valid .glb model.",
+    "tooLarge": "The file is larger than 15 MB.",
+    "uploading": "Uploading…",
+    "list": "Your models",
+    "empty": "No 3D models yet.",
+    "preview": "Preview",
+    "dish": "Linked dish",
+    "noDish": "No dish",
+    "realWidth": "Real dish width (cm)",
+    "realWidthHint": "Used to show the dish at its real size on the table.",
+    "realWidthInvalid": "Enter a width between 1 and 200 cm.",
+    "size": "{size} MB",
+    "delete": "Delete model",
+    "deleteTitle": "Delete this model?",
+    "deleteBody": "It will no longer be visible in augmented reality on the menu.",
+    "saved": "Model saved",
+    "selectModel": "Select a model to preview it."
   }
 }

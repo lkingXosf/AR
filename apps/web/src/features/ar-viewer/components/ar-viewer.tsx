@@ -25,6 +25,8 @@ export type ArViewerProps = {
   className?: string;
   /** Appelé quand le client lance l'AR (événement ar_open des statistiques). */
   onArOpen?: () => void;
+  /** false : 3D seulement, sans bouton AR (aperçu dans le dashboard). */
+  ar?: boolean;
 };
 
 /**
@@ -42,6 +44,7 @@ export function ArViewer({
   realWidthCm,
   className,
   onArOpen,
+  ar = true,
 }: ArViewerProps) {
   const t = useTranslations("arViewer");
   const ref = useRef<ModelViewerElement>(null);
@@ -129,7 +132,8 @@ export function ArViewer({
         )}
       </div>
 
-      {status === "ready" &&
+      {ar &&
+        status === "ready" &&
         (canAr ? (
           <Button size="lg" className="w-full" onClick={openAr}>
             <BoxIcon />

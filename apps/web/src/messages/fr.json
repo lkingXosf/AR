@@ -356,5 +356,28 @@
     "copied": "Lien copié",
     "rangeInvalid": "Plage de tables invalide (1 à 500).",
     "notPublished": "Ce restaurant n'est pas encore publié : les QR codes mèneront à une page « menu introuvable » tant qu'il n'est pas publié."
+  },
+  "models": {
+    "description": "Importez les modèles 3D (.glb) de vos plats et associez-les au menu pour la réalité augmentée.",
+    "upload": "Importer un modèle .glb",
+    "uploadHint": "Fichier .glb (glTF binaire), 15 Mo maximum. Astuce : un modèle léger (< 5 Mo) s'ouvre plus vite sur téléphone.",
+    "dropHere": "Déposez un fichier .glb ici ou cliquez pour choisir",
+    "invalidType": "Ce fichier n'est pas un modèle .glb valide.",
+    "tooLarge": "Le fichier dépasse 15 Mo.",
+    "uploading": "Import en cours…",
+    "list": "Vos modèles",
+    "empty": "Aucun modèle 3D pour l'instant.",
+    "preview": "Aperçu",
+    "dish": "Plat associé",
+    "noDish": "Aucun plat",
+    "realWidth": "Largeur réelle du plat (cm)",
+    "realWidthHint": "Sert à afficher le plat à sa taille réelle sur la table.",
+    "realWidthInvalid": "Indiquez une largeur entre 1 et 200 cm.",
+    "size": "{size} Mo",
+    "delete": "Supprimer le modèle",
+    "deleteTitle": "Supprimer ce modèle ?",
+    "deleteBody": "Il ne sera plus visible en réalité augmentée sur le menu.",
+    "saved": "Modèle enregistré",
+    "selectModel": "Choisissez un modèle pour le prévisualiser."
   }
 }

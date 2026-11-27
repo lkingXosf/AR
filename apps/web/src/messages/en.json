@@ -534,5 +534,32 @@
     "suspended": "{name}: subscription suspended",
     "noResults": "No restaurant matches your search.",
     "count": "{count, plural, =0 {no restaurants} =1 {1 restaurant} other {# restaurants}}"
+  },
+  "emails": {
+    "footer": "AR Menu · Augmented reality restaurant menus",
+    "ignore": "If you didn't request this, you can safely ignore this email.",
+    "buttonFallback": "Button not working? Copy this link into your browser:",
+    "invitation": {
+      "subject": "{inviter} invited you to join {organization} on AR Menu",
+      "preview": "Join the {organization} team on AR Menu",
+      "title": "You're invited to join {organization}",
+      "body": "{inviter} invited you to manage {organization}'s menus on AR Menu, as {role}.",
+      "button": "Accept invitation",
+      "expires": "This invitation expires in 48 hours.",
+      "roles": {
+        "owner": "owner",
+        "manager": "manager",
+        "staff": "staff"
+      }
+    },
+    "welcome": {
+      "subject": "Welcome to AR Menu, {name}!",
+      "preview": "Your augmented reality menu in three steps",
+      "title": "Welcome, {name}!",
+      "body": "Your account is ready. Here's how to get your menu online:",
+      "steps": "Import your menu (photo, PDF or spreadsheet)|Add your dishes in 3D|Print and place your QR codes",
+      "button": "Open my workspace",
+      "help": "Any questions? Just reply to this email."
+    }
   }
 }

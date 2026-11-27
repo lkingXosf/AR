@@ -534,5 +534,32 @@
     "suspended": "{name} : abonnement suspendu",
     "noResults": "Aucun restaurant ne correspond à la recherche.",
     "count": "{count, plural, =0 {aucun restaurant} =1 {1 restaurant} other {# restaurants}}"
+  },
+  "emails": {
+    "footer": "AR Menu · Menus de restaurant en réalité augmentée",
+    "ignore": "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.",
+    "buttonFallback": "Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
+    "invitation": {
+      "subject": "{inviter} vous invite à rejoindre {organization} sur AR Menu",
+      "preview": "Rejoignez l'équipe {organization} sur AR Menu",
+      "title": "Vous êtes invité à rejoindre {organization}",
+      "body": "{inviter} vous invite à gérer les menus de {organization} sur AR Menu, avec le rôle {role}.",
+      "button": "Accepter l'invitation",
+      "expires": "Cette invitation expire dans 48 heures.",
+      "roles": {
+        "owner": "propriétaire",
+        "manager": "gérant",
+        "staff": "équipe"
+      }
+    },
+    "welcome": {
+      "subject": "Bienvenue sur AR Menu, {name} !",
+      "preview": "Votre menu en réalité augmentée en trois étapes",
+      "title": "Bienvenue, {name} !",
+      "body": "Votre compte est prêt. Voici comment mettre votre menu en ligne :",
+      "steps": "Importez votre menu (photo, PDF ou tableur)|Ajoutez vos plats en 3D|Imprimez et posez vos QR codes",
+      "button": "Ouvrir mon espace",
+      "help": "Une question ? Répondez simplement à cet e-mail."
+    }
   }
 }

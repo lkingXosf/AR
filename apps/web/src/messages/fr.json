@@ -379,5 +379,67 @@
     "deleteBody": "Il ne sera plus visible en réalité augmentée sur le menu.",
     "saved": "Modèle enregistré",
     "selectModel": "Choisissez un modèle pour le prévisualiser."
+  },
+  "menuImport": {
+    "description": "Importez votre menu existant : l'IA le lit et prépare catégories, plats et prix. Vous vérifiez avant d'importer.",
+    "stepSource": "Source",
+    "stepProgress": "Analyse",
+    "stepReview": "Vérification",
+    "sources": {
+      "image": {
+        "title": "Photos",
+        "body": "Photos de votre carte, une par page (JPEG, PNG, WebP)."
+      },
+      "pdf": {
+        "title": "PDF",
+        "body": "Votre menu en PDF, plusieurs pages possibles."
+      },
+      "spreadsheet": {
+        "title": "Tableur",
+        "body": "Fichier Excel (.xlsx) ou CSV : une ligne par plat."
+      },
+      "url": {
+        "title": "Lien",
+        "body": "L'adresse d'une page web qui affiche votre menu."
+      }
+    },
+    "dropFiles": "Déposez vos fichiers ici ou cliquez pour choisir",
+    "filesHint": "{count, plural, =1 {1 fichier maximum} other {Jusqu'à # fichiers}}, 10 Mo chacun.",
+    "urlLabel": "Adresse de la page",
+    "urlInvalid": "Saisissez une adresse web valide (https://…).",
+    "fileInvalid": "« {name} » n'est pas accepté pour cette source.",
+    "fileTooLarge": "« {name} » dépasse 10 Mo.",
+    "tooManyFiles": "Trop de fichiers pour cette source.",
+    "translate": "Traduire automatiquement vers les autres langues du restaurant",
+    "start": "Lancer l'analyse",
+    "removeFile": "Retirer {name}",
+    "page": "Page {number}",
+    "status": {
+      "pending": "En attente…",
+      "reading": "Lecture du document…",
+      "extracting": "Extraction des plats et des prix…",
+      "translating": "Traduction…",
+      "needs_review": "Prêt à vérifier",
+      "completed": "Import terminé",
+      "failed": "L'analyse a échoué"
+    },
+    "progressHint": "Vous pouvez quitter cette page : l'analyse continue et vous la retrouverez ici.",
+    "retry": "Réessayer",
+    "reviewHint": "Vérifiez les informations extraites. Les champs signalés en orange sont incertains.",
+    "doubtful": "À vérifier",
+    "original": "Document d'origine",
+    "openOriginal": "Ouvrir le document",
+    "include": "Importer ce plat",
+    "categoryName": "Catégorie",
+    "dishName": "Nom",
+    "dishDescription": "Description",
+    "price": "Prix ({currency})",
+    "priceMissing": "Prix non trouvé",
+    "summary": "{dishes, plural, =0 {aucun plat sélectionné} =1 {1 plat sélectionné} other {# plats sélectionnés}} dans {categories, plural, =1 {1 catégorie} other {# catégories}}",
+    "doubtfulCount": "{count, plural, =0 {Aucun champ incertain} =1 {1 champ à vérifier} other {# champs à vérifier}}",
+    "confirm": "Importer dans le menu",
+    "cancel": "Abandonner",
+    "imported": "Menu importé : {count, plural, =1 {1 plat ajouté} other {# plats ajoutés}}.",
+    "goToMenu": "Voir le menu"
   }
 }

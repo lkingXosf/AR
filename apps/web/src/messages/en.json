@@ -379,5 +379,67 @@
     "deleteBody": "It will no longer be visible in augmented reality on the menu.",
     "saved": "Model saved",
     "selectModel": "Select a model to preview it."
+  },
+  "menuImport": {
+    "description": "Import your existing menu: AI reads it and prepares categories, dishes and prices. You review before importing.",
+    "stepSource": "Source",
+    "stepProgress": "Analysis",
+    "stepReview": "Review",
+    "sources": {
+      "image": {
+        "title": "Photos",
+        "body": "Photos of your menu, one per page (JPEG, PNG, WebP)."
+      },
+      "pdf": {
+        "title": "PDF",
+        "body": "Your menu as a PDF, multiple pages allowed."
+      },
+      "spreadsheet": {
+        "title": "Spreadsheet",
+        "body": "Excel (.xlsx) or CSV file: one row per dish."
+      },
+      "url": {
+        "title": "Link",
+        "body": "The address of a web page showing your menu."
+      }
+    },
+    "dropFiles": "Drop your files here or click to choose",
+    "filesHint": "{count, plural, =1 {1 file maximum} other {Up to # files}}, 10 MB each.",
+    "urlLabel": "Page address",
+    "urlInvalid": "Enter a valid web address (https://…).",
+    "fileInvalid": "“{name}” is not accepted for this source.",
+    "fileTooLarge": "“{name}” is larger than 10 MB.",
+    "tooManyFiles": "Too many files for this source.",
+    "translate": "Automatically translate into the restaurant's other languages",
+    "start": "Start analysis",
+    "removeFile": "Remove {name}",
+    "page": "Page {number}",
+    "status": {
+      "pending": "Waiting…",
+      "reading": "Reading the document…",
+      "extracting": "Extracting dishes and prices…",
+      "translating": "Translating…",
+      "needs_review": "Ready for review",
+      "completed": "Import complete",
+      "failed": "The analysis failed"
+    },
+    "progressHint": "You can leave this page: the analysis keeps running and you'll find it here.",
+    "retry": "Try again",
+    "reviewHint": "Review the extracted information. Fields flagged in orange are uncertain.",
+    "doubtful": "Check",
+    "original": "Original document",
+    "openOriginal": "Open document",
+    "include": "Import this dish",
+    "categoryName": "Category",
+    "dishName": "Name",
+    "dishDescription": "Description",
+    "price": "Price ({currency})",
+    "priceMissing": "Price not found",
+    "summary": "{dishes, plural, =0 {no dishes selected} =1 {1 dish selected} other {# dishes selected}} in {categories, plural, =1 {1 category} other {# categories}}",
+    "doubtfulCount": "{count, plural, =0 {No uncertain fields} =1 {1 field to check} other {# fields to check}}",
+    "confirm": "Import into the menu",
+    "cancel": "Discard",
+    "imported": "Menu imported: {count, plural, =1 {1 dish added} other {# dishes added}}.",
+    "goToMenu": "View menu"
   }
 }

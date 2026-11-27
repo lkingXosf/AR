@@ -12,20 +12,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PLANS } from "@/features/billing";
 import { Link } from "@/i18n/navigation";
+import { centsToAmount } from "@/lib/money";
 import { cn } from "@/lib/utils/cn";
 
-/**
- * Formules affichées sur le site vitrine. Tarifs INDICATIFS : la source de vérité des
- * plans et quotas sera la table `plans` (phase 4, features/billing).
- */
-const PLANS = [
-  { key: "free", price: 0, highlighted: false },
-  { key: "pro", price: 299, highlighted: true },
-  { key: "business", price: 899, highlighted: false },
-] as const;
-
-const CURRENCY = "MAD";
 const FAQ = ["app", "models", "cancel"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,11 +40,11 @@ export default async function PricingPage() {
 
       <div className="mt-14 grid gap-6 lg:grid-cols-3">
         {PLANS.map((plan) => {
-          const name = t(`plans.${plan.key}.name`);
-          const features = t(`plans.${plan.key}.features`).split("|");
+          const name = t(`plans.${plan.id}.name`);
+          const features = t(`plans.${plan.id}.features`).split("|");
           return (
             <Card
-              key={plan.key}
+              key={plan.id}
               className={cn(
                 "relative rounded-2xl",
                 plan.highlighted && "border-primary shadow-lg ring-1 ring-primary",
@@ -64,14 +55,14 @@ export default async function PricingPage() {
               )}
               <CardHeader>
                 <CardTitle className="font-display text-2xl">{name}</CardTitle>
-                <CardDescription>{t(`plans.${plan.key}.description`)}</CardDescription>
+                <CardDescription>{t(`plans.${plan.id}.description`)}</CardDescription>
               </CardHeader>
               <CardContent className="flex-1 space-y-6">
                 <p className="flex items-baseline gap-1.5">
                   <span className="text-4xl font-semibold tracking-tight">
-                    {format.number(plan.price, {
+                    {format.number(centsToAmount(plan.monthlyPrice), {
                       style: "currency",
-                      currency: CURRENCY,
+                      currency: plan.currency,
                       maximumFractionDigits: 0,
                     })}
                   </span>
@@ -92,7 +83,7 @@ export default async function PricingPage() {
                   variant={plan.highlighted ? "default" : "outline"}
                   asChild
                 >
-                  {plan.key === "business" ? (
+                  {plan.id === "business" ? (
                     <Link href="/contact">{t("contactUs")}</Link>
                   ) : (
                     <Link href="/signup">{t("choose", { plan: name })}</Link>

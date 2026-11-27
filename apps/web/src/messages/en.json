@@ -468,5 +468,36 @@
     "dish": "Dish",
     "opens": "AR opens",
     "chartLabel": "{title}: {count} data points"
+  },
+  "billing": {
+    "description": "Your plan, your usage and plan changes.",
+    "demoNotice": "Sample subscription: real information will come from your account.",
+    "currentPlan": "Current plan",
+    "status": {
+      "active": "Active",
+      "trialing": "Trial",
+      "past_due": "Payment overdue",
+      "canceled": "Canceled"
+    },
+    "renews": "Renews on {date}",
+    "manualBilling": "Manual billing during launch: we email you the invoice.",
+    "usage": "Usage",
+    "quotas": {
+      "restaurants": "Restaurants",
+      "dishes": "Dishes",
+      "arModels": "Dishes in augmented reality",
+      "aiImports": "AI imports this month"
+    },
+    "usageValue": "{used} of {limit}",
+    "unlimited": "{used} · unlimited",
+    "nearLimit": "Almost reached",
+    "limitReached": "Limit reached",
+    "changePlan": "Change plan",
+    "current": "Current plan",
+    "choose": "Switch to {plan}",
+    "requestTitle": "Switch to the {plan} plan?",
+    "requestBody": "During launch, plan changes are activated by our team. We'll contact you within 24 hours to confirm.",
+    "requestConfirm": "Send request",
+    "requestSent": "Request sent: we'll be in touch shortly."
   }
 }

@@ -468,5 +468,36 @@
     "dish": "Plat",
     "opens": "Ouvertures AR",
     "chartLabel": "{title} : {count} points de données"
+  },
+  "billing": {
+    "description": "Votre formule, votre consommation et le changement de formule.",
+    "demoNotice": "Abonnement d'exemple : les vraies informations viendront de votre compte.",
+    "currentPlan": "Formule actuelle",
+    "status": {
+      "active": "Active",
+      "trialing": "Essai",
+      "past_due": "Paiement en retard",
+      "canceled": "Résiliée"
+    },
+    "renews": "Renouvellement le {date}",
+    "manualBilling": "Facturation manuelle pendant le lancement : nous vous envoyons la facture par e-mail.",
+    "usage": "Consommation",
+    "quotas": {
+      "restaurants": "Restaurants",
+      "dishes": "Plats",
+      "arModels": "Plats en réalité augmentée",
+      "aiImports": "Imports IA ce mois-ci"
+    },
+    "usageValue": "{used} sur {limit}",
+    "unlimited": "{used} · illimité",
+    "nearLimit": "Bientôt atteint",
+    "limitReached": "Limite atteinte",
+    "changePlan": "Changer de formule",
+    "current": "Formule actuelle",
+    "choose": "Passer à {plan}",
+    "requestTitle": "Passer à la formule {plan} ?",
+    "requestBody": "Pendant le lancement, les changements de formule sont activés par notre équipe. Nous vous contactons sous 24 h pour confirmer.",
+    "requestConfirm": "Envoyer la demande",
+    "requestSent": "Demande envoyée : nous vous contactons très vite."
   }
 }

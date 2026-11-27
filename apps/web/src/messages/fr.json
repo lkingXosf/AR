@@ -499,5 +499,40 @@
     "requestBody": "Pendant le lancement, les changements de formule sont activés par notre équipe. Nous vous contactons sous 24 h pour confirmer.",
     "requestConfirm": "Envoyer la demande",
     "requestSent": "Demande envoyée : nous vous contactons très vite."
+  },
+  "admin": {
+    "title": "Back-office",
+    "description": "Supervision des restaurants, des formules et des abonnements.",
+    "demoNotice": "Données d'exemple : les actions ne sont pas enregistrées.",
+    "stats": {
+      "organizations": "Organisations",
+      "restaurants": "Restaurants",
+      "activeSubscriptions": "Abonnements payants actifs",
+      "mrr": "Revenu mensuel récurrent"
+    },
+    "restaurants": "Restaurants",
+    "search": "Rechercher un restaurant ou une organisation",
+    "filterStatus": "Statut",
+    "allStatuses": "Tous les statuts",
+    "columns": {
+      "restaurant": "Restaurant",
+      "organization": "Organisation",
+      "plan": "Formule",
+      "status": "Abonnement",
+      "published": "Menu",
+      "created": "Créé le",
+      "actions": "Actions"
+    },
+    "published": "Publié",
+    "unpublished": "Non publié",
+    "activate": "Activer",
+    "suspend": "Suspendre",
+    "openMenu": "Ouvrir le menu public",
+    "changePlanFor": "Formule de {name}",
+    "planChanged": "{name} : formule {plan}",
+    "activated": "{name} : abonnement activé",
+    "suspended": "{name} : abonnement suspendu",
+    "noResults": "Aucun restaurant ne correspond à la recherche.",
+    "count": "{count, plural, =0 {aucun restaurant} =1 {1 restaurant} other {# restaurants}}"
   }
 }

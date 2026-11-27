@@ -499,5 +499,40 @@
     "requestBody": "During launch, plan changes are activated by our team. We'll contact you within 24 hours to confirm.",
     "requestConfirm": "Send request",
     "requestSent": "Request sent: we'll be in touch shortly."
+  },
+  "admin": {
+    "title": "Back office",
+    "description": "Oversight of restaurants, plans and subscriptions.",
+    "demoNotice": "Sample data: actions are not saved.",
+    "stats": {
+      "organizations": "Organizations",
+      "restaurants": "Restaurants",
+      "activeSubscriptions": "Active paid subscriptions",
+      "mrr": "Monthly recurring revenue"
+    },
+    "restaurants": "Restaurants",
+    "search": "Search a restaurant or organization",
+    "filterStatus": "Status",
+    "allStatuses": "All statuses",
+    "columns": {
+      "restaurant": "Restaurant",
+      "organization": "Organization",
+      "plan": "Plan",
+      "status": "Subscription",
+      "published": "Menu",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "published": "Published",
+    "unpublished": "Not published",
+    "activate": "Activate",
+    "suspend": "Suspend",
+    "openMenu": "Open public menu",
+    "changePlanFor": "Plan for {name}",
+    "planChanged": "{name}: {plan} plan",
+    "activated": "{name}: subscription activated",
+    "suspended": "{name}: subscription suspended",
+    "noResults": "No restaurant matches your search.",
+    "count": "{count, plural, =0 {no restaurants} =1 {1 restaurant} other {# restaurants}}"
   }
 }

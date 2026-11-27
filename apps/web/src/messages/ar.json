@@ -499,5 +499,40 @@
     "requestBody": "خلال مرحلة الإطلاق، يفعّل فريقنا تغييرات الباقات. سنتواصل معك خلال 24 ساعة للتأكيد.",
     "requestConfirm": "إرسال الطلب",
     "requestSent": "تم إرسال الطلب: سنتواصل معك قريبًا."
+  },
+  "admin": {
+    "title": "لوحة الإدارة",
+    "description": "الإشراف على المطاعم والباقات والاشتراكات.",
+    "demoNotice": "بيانات تجريبية: لا تُحفظ الإجراءات.",
+    "stats": {
+      "organizations": "المؤسسات",
+      "restaurants": "المطاعم",
+      "activeSubscriptions": "الاشتراكات المدفوعة النشطة",
+      "mrr": "الإيراد الشهري المتكرر"
+    },
+    "restaurants": "المطاعم",
+    "search": "ابحث عن مطعم أو مؤسسة",
+    "filterStatus": "الحالة",
+    "allStatuses": "كل الحالات",
+    "columns": {
+      "restaurant": "المطعم",
+      "organization": "المؤسسة",
+      "plan": "الباقة",
+      "status": "الاشتراك",
+      "published": "القائمة",
+      "created": "تاريخ الإنشاء",
+      "actions": "إجراءات"
+    },
+    "published": "منشورة",
+    "unpublished": "غير منشورة",
+    "activate": "تفعيل",
+    "suspend": "تعليق",
+    "openMenu": "فتح القائمة العامة",
+    "changePlanFor": "باقة {name}",
+    "planChanged": "{name}: باقة {plan}",
+    "activated": "{name}: تم تفعيل الاشتراك",
+    "suspended": "{name}: تم تعليق الاشتراك",
+    "noResults": "لا يوجد مطعم يطابق البحث.",
+    "count": "{count, plural, =0 {لا مطاعم} =1 {مطعم واحد} =2 {مطعمان} few {# مطاعم} many {# مطعمًا} other {# مطعم}}"
   }
 }

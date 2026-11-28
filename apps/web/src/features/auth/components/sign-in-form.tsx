@@ -7,22 +7,28 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { signIn } from "@/lib/auth/client";
+import { Link } from "@/i18n/navigation";
+import { PASSWORD_MIN_LENGTH } from "@/lib/auth/constants";
 
-import { signInSchema, type AuthValidationKey } from "../schemas";
+import { signIn } from "../actions";
+import { signInSchema } from "../schemas";
 
-import { authErrorCode } from "./auth-error";
+import {
+  authErrorCode,
+  fieldErrorKeys,
+  type AuthField,
+  type AuthValidationKey,
+} from "./auth-error";
 import { PasswordInput } from "./password-input";
 import { useAfterAuthRedirect } from "./use-after-auth-redirect";
 
-type FieldErrors = Partial<Record<"email" | "password", AuthValidationKey>>;
-
+/** Connexion : action signIn (erreur toujours générique, rate limiting côté serveur). */
 export function SignInForm() {
   const t = useTranslations("auth");
   const tErrors = useTranslations("errors");
   const redirectAfterAuth = useAfterAuthRedirect();
   const [pending, setPending] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<AuthField, AuthValidationKey>>>({});
   const [formError, setFormError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,29 +36,23 @@ export function SignInForm() {
     setFormError(null);
 
     const data = new FormData(event.currentTarget);
-    const parsed = signInSchema.safeParse({
-      email: data.get("email"),
-      password: data.get("password"),
-    });
+    const input = { email: data.get("email"), password: data.get("password") };
+    const parsed = signInSchema.safeParse(input);
     if (!parsed.success) {
-      setFieldErrors(
-        Object.fromEntries(
-          parsed.error.issues.map((issue) => [issue.path[0], issue.message as AuthValidationKey]),
-        ),
-      );
+      setFieldErrors(fieldErrorKeys(parsed.error.issues.map((issue) => issue.path[0]!)));
       return;
     }
     setFieldErrors({});
 
     setPending(true);
-    const { error } = await signIn.email(parsed.data);
-    if (error) {
-      const code = authErrorCode(error.code);
+    const result = await signIn(parsed.data);
+    if (!result.ok) {
+      const code = authErrorCode(result.error);
       setFormError(code ? t(`errors.${code}`) : tErrors("UNKNOWN"));
       setPending(false);
       return;
     }
-    await redirectAfterAuth();
+    redirectAfterAuth(result.data.organizationSlug);
   }
 
   return (
@@ -70,13 +70,18 @@ export function SignInForm() {
         />
         {fieldErrors.email && (
           <p id="email-error" className="text-sm text-destructive">
-            {t(`validation.${fieldErrors.email}`)}
+            {t(`validation.${fieldErrors.email}`, { min: PASSWORD_MIN_LENGTH })}
           </p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">{t("password")}</Label>
+        <div className="flex items-center justify-between">
+          <Label htmlFor="password">{t("password")}</Label>
+          <Link href="/forgot-password" className="text-xs text-primary hover:underline">
+            {t("forgotPassword")}
+          </Link>
+        </div>
         <PasswordInput
           id="password"
           name="password"

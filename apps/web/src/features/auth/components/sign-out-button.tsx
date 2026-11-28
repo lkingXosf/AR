@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useRouter } from "@/i18n/navigation";
-import { signOut } from "@/lib/auth/client";
+
+import { signOut } from "../actions";
 
 /** Entrée « Se déconnecter » d'un menu déroulant (menu utilisateur du dashboard). */
 export function SignOutMenuItem() {

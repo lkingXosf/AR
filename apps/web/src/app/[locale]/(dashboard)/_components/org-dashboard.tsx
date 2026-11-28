@@ -13,7 +13,6 @@ import { SidebarNav, type SidebarSection } from "@/components/layout/sidebar-nav
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Separator } from "@/components/ui/separator";
-import { SignOutMenuItem } from "@/features/auth";
 import { Link } from "@/i18n/navigation";
 
 /**
@@ -23,10 +22,13 @@ import { Link } from "@/i18n/navigation";
 export function OrgDashboard({
   orgSlug,
   restaurants,
+  userMenuItems,
   children,
 }: {
   orgSlug: string;
   restaurants: RestaurantOption[];
+  /** Entrées du menu utilisateur (ex. déconnexion), rendues par le layout serveur. */
+  userMenuItems: ReactNode;
   children: ReactNode;
 }) {
   const t = useTranslations("dashboard");
@@ -102,9 +104,7 @@ export function OrgDashboard({
         <div className="ms-auto flex items-center gap-1">
           <LocaleSwitcher compact />
           <ThemeToggle />
-          <UserMenu label={t("userMenu.label")}>
-            <SignOutMenuItem />
-          </UserMenu>
+          <UserMenu label={t("userMenu.label")}>{userMenuItems}</UserMenu>
         </div>
       }
     >

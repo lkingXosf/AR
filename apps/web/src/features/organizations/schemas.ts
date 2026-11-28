@@ -1,25 +1,35 @@
 import { z } from "zod";
 
-/**
- * Slug d'organisation : utilisé dans l'URL du dashboard (/[locale]/app/[org]).
- * Lettres minuscules, chiffres et tirets, sans tiret au début ni à la fin.
- */
-export const ORGANIZATION_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+import {
+  emailSchema,
+  organizationNameSchema,
+  organizationSlugSchema,
+  orgRoleSchema,
+} from "@/lib/validation";
 
 export const createOrganizationSchema = z.object({
-  name: z.string().trim().min(1).max(191),
-  slug: z.string().min(2).max(64).regex(ORGANIZATION_SLUG_PATTERN),
+  name: organizationNameSchema,
+  slug: organizationSlugSchema,
 });
 
-export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
+export const inviteMemberSchema = z.object({
+  email: emailSchema,
+  role: orgRoleSchema,
+});
 
-/** Propose un slug à partir d'un nom : "Dar Atlas Café" -> "dar-atlas-cafe". */
-export function slugify(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 64);
-}
+const idSchema = z.string().min(1).max(64);
+
+export const invitationIdSchema = z.object({ invitationId: idSchema });
+
+export const updateMemberRoleSchema = z.object({
+  memberId: idSchema,
+  role: orgRoleSchema,
+});
+
+export const removeMemberSchema = z.object({ memberId: idSchema });
+
+export type CreateOrganizationInput = z.input<typeof createOrganizationSchema>;
+export type InviteMemberInput = z.input<typeof inviteMemberSchema>;
+export type InvitationIdInput = z.input<typeof invitationIdSchema>;
+export type UpdateMemberRoleInput = z.input<typeof updateMemberRoleSchema>;
+export type RemoveMemberInput = z.input<typeof removeMemberSchema>;

@@ -174,7 +174,7 @@
     "name": "Full name",
     "email": "Email",
     "password": "Password",
-    "passwordHint": "At least 8 characters.",
+    "passwordHint": "At least {min} characters.",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "loginButton": "Sign in",
@@ -190,15 +190,34 @@
     "validation": {
       "nameRequired": "Please enter your name.",
       "emailInvalid": "Invalid email address.",
-      "passwordTooShort": "Password must be at least 8 characters."
+      "passwordTooShort": "Password must be at least {min} characters.",
+      "organizationNameInvalid": "Enter your business name (at least 2 characters).",
+      "slugInvalid": "Lowercase letters, numbers and dashes only (3 to 48)."
     },
     "errors": {
-      "INVALID_EMAIL_OR_PASSWORD": "Incorrect email or password.",
-      "USER_ALREADY_EXISTS": "An account already exists with this email.",
-      "PASSWORD_TOO_SHORT": "Password is too short.",
-      "PASSWORD_TOO_LONG": "Password is too long.",
-      "INVALID_EMAIL": "Invalid email address."
-    }
+      "INVALID_CREDENTIALS": "Incorrect email or password.",
+      "EMAIL_UNAVAILABLE": "We can't create an account with this email. Do you already have one?",
+      "SLUG_TAKEN": "This workspace address is already taken, please choose another one.",
+      "RATE_LIMITED": "Too many attempts. Please try again in a few minutes.",
+      "INVALID_INPUT": "Some information is invalid. Please check the form.",
+      "INVALID_TOKEN": "This link is no longer valid (expired or already used)."
+    },
+    "forgotPassword": "Forgot password?",
+    "organizationName": "Your business name",
+    "organizationPlaceholder": "e.g. Dar Atlas",
+    "organizationSlug": "Workspace address",
+    "slugHint": "Lowercase letters, numbers and dashes (3 to 48).",
+    "forgotTitle": "Forgot password",
+    "forgotSubtitle": "Enter your email: we'll send you a link to choose a new one.",
+    "sendResetLink": "Send link",
+    "resetEmailSent": "If an account exists for this address, we've just sent you an email. The link is valid for 1 hour.",
+    "resetTitle": "New password",
+    "resetSubtitle": "Choose a new password for your account.",
+    "newPassword": "New password",
+    "savePassword": "Save password",
+    "passwordChanged": "Password changed: sign in with your new one.",
+    "requestNewLink": "Request a new link",
+    "backToLogin": "Back to sign in"
   },
   "onboarding": {
     "metaTitle": "Create your workspace",
@@ -210,7 +229,7 @@
     "slugHint": "Lowercase letters, numbers and dashes.",
     "submit": "Create my workspace",
     "slugTaken": "This address is already taken, please choose another one.",
-    "slugInvalid": "Use only lowercase letters, numbers and dashes."
+    "slugInvalid": "Lowercase letters, numbers and dashes only (3 to 48)."
   },
   "dashboard": {
     "nav": {
@@ -591,5 +610,25 @@
     "accepted": "3D model linked to “{dish}”",
     "jobs": "Recent generations",
     "noJobs": "No generations yet."
+  },
+  "invitation": {
+    "metaTitle": "Invitation",
+    "title": "You've received an invitation",
+    "subtitle": "Join the team to manage its menus on AR Menu.",
+    "loggedInAs": "Signed in as {email}.",
+    "wrongAccount": "Not the invited address? Sign out, then sign in with the right one.",
+    "signInFirst": "Sign in with the email address that received the invitation to accept it.",
+    "signIn": "Sign in",
+    "signUp": "Create an account",
+    "verifyFirst": "Verify your email address first (link sent when you signed up), then come back to this page.",
+    "accept": "Accept invitation",
+    "reject": "Decline",
+    "rejected": "Invitation declined.",
+    "backHome": "Back to home",
+    "errors": {
+      "INVITATION_INVALID": "This invitation is no longer valid (expired, canceled or already used).",
+      "NOT_RECIPIENT": "This invitation was sent to a different email address.",
+      "EMAIL_NOT_VERIFIED": "Verify your email address first to accept the invitation."
+    }
   }
 }

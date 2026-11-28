@@ -11,3 +11,10 @@ allowBuilds:
   "@swc/core": false
   # Binaire natif utilisé par tsx et drizzle-kit.
   esbuild: true
+
+# Avis GHSA-67mh-4wv8-2f99 (esbuild <= 0.24.2, serveur de dev esbuild) : drizzle-kit dépend
+# encore de @esbuild-kit/core-utils, qui épingle esbuild 0.18. Outil de dev uniquement (CLI des
+# migrations), jamais embarqué dans le build ni exécuté en production. pnpm 12 ne lit plus le
+# champ "pnpm" de package.json : les overrides se déclarent ici.
+overrides:
+  esbuild@<0.25.0: ^0.25.0

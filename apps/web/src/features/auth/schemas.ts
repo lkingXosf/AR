@@ -1,27 +1,46 @@
 import { z } from "zod";
 
-/**
- * Schémas des formulaires d'authentification (validation côté client avant l'appel
- * à Better Auth, qui revalide côté serveur). Les messages sont des CLÉS de traduction
- * du namespace `auth.validation`.
- */
+import {
+  emailSchema,
+  localeSchema,
+  organizationNameSchema,
+  organizationSlugSchema,
+  passwordSchema,
+  personNameSchema,
+} from "@/lib/validation";
 
-/** Longueur minimale imposée par Better Auth (emailAndPassword.minPasswordLength, défaut 8). */
-export const MIN_PASSWORD_LENGTH = 8;
-
-const email = z.email({ message: "emailInvalid" });
+/** Inscription : crée le compte ET son organisation (l'utilisateur en devient owner). */
+export const signUpSchema = z.object({
+  name: personNameSchema,
+  email: emailSchema,
+  password: passwordSchema,
+  organizationName: organizationNameSchema,
+  organizationSlug: organizationSlugSchema,
+  locale: localeSchema,
+});
 
 export const signInSchema = z.object({
-  email,
-  password: z.string().min(1, { message: "passwordTooShort" }),
+  email: emailSchema,
+  // Pas de contrainte de longueur à la connexion : l'erreur doit rester générique.
+  password: z.string().min(1).max(256),
 });
 
-export const signUpSchema = z.object({
-  name: z.string().trim().min(1, { message: "nameRequired" }).max(191),
-  email,
-  password: z.string().min(MIN_PASSWORD_LENGTH, { message: "passwordTooShort" }).max(128),
+export const requestPasswordResetSchema = z.object({
+  email: emailSchema,
+  locale: localeSchema,
 });
 
-export type SignInInput = z.infer<typeof signInSchema>;
-export type SignUpInput = z.infer<typeof signUpSchema>;
-export type AuthValidationKey = "nameRequired" | "emailInvalid" | "passwordTooShort";
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1).max(512),
+  newPassword: passwordSchema,
+});
+
+export const sendVerificationEmailSchema = z.object({
+  locale: localeSchema,
+});
+
+export type SignUpInput = z.input<typeof signUpSchema>;
+export type SignInInput = z.input<typeof signInSchema>;
+export type RequestPasswordResetInput = z.input<typeof requestPasswordResetSchema>;
+export type ResetPasswordInput = z.input<typeof resetPasswordSchema>;
+export type SendVerificationEmailInput = z.input<typeof sendVerificationEmailSchema>;

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { SignOutMenuItem } from "@/features/auth";
 import { getOrganizationRestaurants } from "@/features/restaurants";
 
 import { OrgDashboard } from "../../_components/org-dashboard";
@@ -26,7 +27,11 @@ async function OrgLayoutContent({
   const restaurants = await withTenantGuard(() => getOrganizationRestaurants(org));
 
   return (
-    <OrgDashboard orgSlug={org} restaurants={restaurants.map(({ id, name }) => ({ id, name }))}>
+    <OrgDashboard
+      orgSlug={org}
+      restaurants={restaurants.map(({ id, name }) => ({ id, name }))}
+      userMenuItems={<SignOutMenuItem />}
+    >
       {children}
     </OrgDashboard>
   );

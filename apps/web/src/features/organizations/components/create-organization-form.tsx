@@ -8,18 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth/client";
+import { slugify } from "@/lib/slug";
 
-import { createOrganizationSchema, ORGANIZATION_SLUG_PATTERN, slugify } from "../schemas";
+import { createOrganization } from "../actions";
+import { createOrganizationSchema } from "../schemas";
 
-const SLUG_TAKEN_CODES = new Set([
-  "ORGANIZATION_SLUG_ALREADY_TAKEN",
-  "ORGANIZATION_ALREADY_EXISTS",
-]);
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * Création de la première organisation (onboarding). Le créateur en devient owner
- * (creatorRole du plugin organization, voir src/lib/auth/server.ts).
+ * Création d'une organisation (onboarding, ou « Nouvelle organisation » du sélecteur) via
+ * l'action createOrganization : le créateur en devient owner.
  */
 export function CreateOrganizationForm({ appHost }: { appHost: string }) {
   const t = useTranslations("onboarding");
@@ -31,7 +29,7 @@ export function CreateOrganizationForm({ appHost }: { appHost: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const slugInvalid = slug.length > 0 && !ORGANIZATION_SLUG_PATTERN.test(slug);
+  const slugInvalid = slug.length > 0 && !SLUG_PATTERN.test(slug);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,13 +42,19 @@ export function CreateOrganizationForm({ appHost }: { appHost: string }) {
     }
 
     setPending(true);
-    const { error: apiError } = await authClient.organization.create(parsed.data);
-    if (apiError) {
-      setError(SLUG_TAKEN_CODES.has(apiError.code ?? "") ? t("slugTaken") : tErrors("UNKNOWN"));
+    const result = await createOrganization(parsed.data);
+    if (!result.ok) {
+      setError(
+        result.error === "SLUG_TAKEN"
+          ? t("slugTaken")
+          : result.error === "INVALID_INPUT"
+            ? t("slugInvalid")
+            : tErrors(result.error === "RATE_LIMITED" ? "RATE_LIMITED" : "UNKNOWN"),
+      );
       setPending(false);
       return;
     }
-    router.replace(`/app/${parsed.data.slug}`);
+    router.replace(`/app/${result.data.slug}`);
     router.refresh();
   }
 

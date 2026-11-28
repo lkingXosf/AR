@@ -69,6 +69,13 @@ describe("restaurants repository", () => {
     await expect(getRestaurant(ctxA, b.restaurantId)).rejects.toBeInstanceOf(NotFoundError);
   });
 
+  it("lecture croisée dans l'autre sens : B ne voit jamais les restaurants de A", async () => {
+    const ctxB = await resolveTenant(b.userId, b.orgSlug);
+    const list = await listRestaurants(ctxB);
+    expect(list.map((r) => r.id)).toEqual([b.restaurantId]);
+    await expect(getRestaurant(ctxB, a.restaurantId)).rejects.toBeInstanceOf(NotFoundError);
+  });
+
   it("un contexte forgé avec l'organisation de B ne donne pas accès via un autre userId", async () => {
     // Le contexte ne doit venir que de resolveTenant/requireTenant : ce test documente
     // qu'on ne peut pas l'obtenir pour B avec l'utilisateur de A.

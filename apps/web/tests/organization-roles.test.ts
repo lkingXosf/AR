@@ -23,7 +23,7 @@ vi.mock("next/headers", () => ({
 
 import { auth } from "@/lib/auth/server";
 import { parseOrgRoles } from "@/lib/auth/permissions";
-import { pool } from "@/lib/db/client";
+import { closePool } from "@/lib/db/client";
 import { member } from "@/lib/db/schema";
 import { db } from "@/lib/db/client";
 import { requireTenant, resolveTenant } from "@/lib/db/tenant";
@@ -70,7 +70,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await pool.end();
+  await closePool();
 });
 
 describe("créateur d'une organisation", () => {

@@ -36,7 +36,7 @@ import {
   updateMemberRole,
 } from "@/features/organizations";
 import { auth } from "@/lib/auth/server";
-import { db, pool } from "@/lib/db/client";
+import { closePool, db } from "@/lib/db/client";
 import { invitation, member, user } from "@/lib/db/schema";
 import { requireTenant } from "@/lib/db/tenant";
 import { getConsoleOutbox } from "@/lib/email/console";
@@ -120,7 +120,7 @@ async function memberIdOf(orgSlug: string, actor: Actor): Promise<string> {
 }
 
 afterAll(async () => {
-  await pool.end();
+  await closePool();
 });
 
 // ---------------------------------------------------------------------------

@@ -44,9 +44,10 @@ export function assertValidDatabaseUrl(value: string | undefined): asserts value
 }
 
 /**
- * Masque les identifiants de toute URL mysql:// présente dans un texte
- * (`mysql://user:motdepasse@hote/base` → `mysql://***@hote/base`), ainsi que les secrets
- * fournis (ex. mot de passe extrait de DATABASE_URL, sous forme brute et décodée).
+ * Masque les identifiants de toute URL mysql:// présente dans un texte : tout ce qui précède
+ * le dernier `@` de l'URL (utilisateur et mot de passe) est remplacé par `***`, ce qui donne
+ * `mysql://***@hote/base`. Masque aussi les secrets fournis (ex. mot de passe extrait de
+ * DATABASE_URL, sous forme brute et décodée).
  * Analyse caractère par caractère, sans expression régulière.
  */
 export function redactDatabaseCredentials(text: string, secrets: readonly string[] = []): string {

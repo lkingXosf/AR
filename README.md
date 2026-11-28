@@ -91,7 +91,16 @@ L'app Next.js est dans `apps/web`, mais elle dépend du workspace pnpm (`package
 > Si l'hébergeur impose `apps/web` comme dossier racine, il faudra rendre l'app autonome (sortie `standalone` de Next.js ou copie des configs partagées) : à traiter dans une PR dédiée.
 
 **Variables d'environnement** à saisir dans le panneau Hostinger (jamais dans le repo) :
-`BUILD_TARGET=hostinger` (choix du build, voir ci-dessus), `DATABASE_URL` (base MySQL Hostinger), `DB_CONNECTION_LIMIT` (garder 5 ou moins), `BETTER_AUTH_SECRET` (nouveau secret de production), `BETTER_AUTH_URL` et `NEXT_PUBLIC_APP_URL` (URL publique du site), `STORAGE_DRIVER`, `STORAGE_LOCAL_PATH` (dossier persistant hors du dossier de l'app), puis selon les fonctionnalités : `ANTHROPIC_API_KEY`, `CLAUDE_MENU_MODEL`, `PAYMENT_*`, `GPU_*`, `RESEND_API_KEY`, `SENTRY_DSN`. Les variables `MYSQL_*` ne servent qu'au Docker local.
+`BUILD_TARGET=hostinger` (choix du build, voir ci-dessus), `DATABASE_URL` (base MySQL Hostinger), `DB_CONNECTION_LIMIT` (garder 5 ou moins), `BETTER_AUTH_SECRET` (nouveau secret de production), `BETTER_AUTH_URL` et `NEXT_PUBLIC_APP_URL` (URL publique du site), `STORAGE_DRIVER`, `STORAGE_LOCAL_PATH` (dossier persistant, voir ci-dessous), puis selon les fonctionnalités : `ANTHROPIC_API_KEY`, `CLAUDE_MENU_MODEL`, `PAYMENT_*`, `GPU_*`, `RESEND_API_KEY`, `SENTRY_DSN`. Les variables `MYSQL_*` ne servent qu'au Docker local.
+
+**Stockage des fichiers** : Hostinger remplace `~/domains/<domaine>/hbuilds/current` à chaque déploiement. Les fichiers uploadés (photos de plats, modèles 3D, imports de menus) doivent donc être rangés **hors** de `domains/` et de `hbuilds/` :
+
+```
+STORAGE_DRIVER=local
+STORAGE_LOCAL_PATH=/home/u134372215/ar-storage
+```
+
+Le chemin doit être absolu : en production, un chemin relatif, absent ou situé dans le dossier de l'app fait échouer le démarrage avec un message clair (`STORAGE_LOCAL_PATH invalide : …`). Le dossier est créé au premier upload (droits `0o750`). À inclure dans les sauvegardes de l'hébergement.
 
 **Migrations** : à chaque déploiement qui contient une nouvelle migration, lancer `pnpm db:migrate` avec `DATABASE_URL` pointant sur la base Hostinger (depuis le terminal SSH de l'hébergement, ou depuis un poste autorisé dans « MySQL distant »). Les scripts `db:reset` et `db:seed` refusent toute base non locale.
 

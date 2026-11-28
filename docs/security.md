@@ -84,9 +84,14 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 
 ### Fichiers
 
-- Les clés de stockage sont toujours `{organizationId}/{restaurantId}/...`, construites par `tenantStorageKey(ctx, ...)`.
-- Les fichiers ne sont jamais servis directement : `/api/files/...` vérifie l'accès (organisation propriétaire ou menu publié) avant de répondre.
-- Le dossier du pilote local est hors du dossier de l'app et hors de `public/`.
+- Les clés de stockage sont toujours `{organizationId}/{restaurantId}/{visibilité}/...`, construites par `tenantStorageKey(ctx, ...)`. Le code métier passe par `getTenantStorage(ctx)`, qui préfixe chaque clé par l'`organizationId` du contexte : une clé visant une autre organisation est rangée sous la sienne et ne peut jamais l'atteindre.
+- **Path traversal** : toute clé est refusée si elle contient un octet nul, un antislash, un `%` (segment encodé comme `%2e%2e`), un segment vide, `.`, `..` ou commençant par un point, ou si elle est absolue (`/...`, `C:...`). Le pilote local vérifie en plus, après `path.resolve`, que le chemin reste sous la racine de stockage.
+- Les fichiers ne sont jamais servis directement : `/api/files/...` lit via le pilote et vérifie l'accès avant de répondre :
+  - `{org}/{restaurant}/public/...` d'un restaurant **publié** : accès public (photos, modèles 3D du menu), `Cache-Control: public, max-age=300` ;
+  - tout le reste (dont les imports de menus) : `requireTenant()` sur l'organisation propriétaire, `Cache-Control: private, no-store` ;
+  - sans session : 401 ; autre organisation, restaurant incohérent avec la clé ou fichier absent : 404 (existence non révélée) ; clé invalide : 400.
+- Réponses : `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, `Content-Type` tiré d'une liste fermée d'extensions. Tout autre type (dont SVG et HTML, qui peuvent exécuter du script) est servi en `application/octet-stream` et en téléchargement.
+- **Dossier du pilote local** : hors du dossier de l'app et hors de `public/`. En production, `STORAGE_LOCAL_PATH` est obligatoire et absolu, et ne peut pas être sous la racine du repo ni sous `hbuilds/` (dossiers remplacés à chaque déploiement) : sinon le serveur refuse de démarrer (`src/instrumentation.ts`). Dossiers créés en `0o750`, fichiers en `0o640`, écriture atomique (fichier temporaire puis `rename`).
 
 ### Proxy
 
@@ -106,5 +111,5 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 - [ ] Un test d'isolation A/B couvre chaque nouvelle fonction de repository, et il passe en CI.
 - [ ] Les erreurs ne révèlent pas l'existence de ressources d'une autre organisation (404 plutôt que 403 sur un id).
 - [ ] Pas de nouvelle lecture publique hors de `public-menu`, ou exception documentée ici.
-- [ ] Les clés de stockage passent par `tenantStorageKey()`.
+- [ ] Les clés de stockage passent par `tenantStorageKey()` ou `getTenantStorage(ctx)`, jamais par une concaténation à la main.
 - [ ] Aucun secret ni fichier `.env` commité.

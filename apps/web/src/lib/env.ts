@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { INVALID_DATABASE_URL_MESSAGE, isValidDatabaseUrl } from "@/lib/db/url";
+
 /**
  * Validation des variables d'environnement (voir .env.example).
  * Les variables sont validées à la première lecture (et non à l'import d'env.ts).
@@ -17,9 +19,8 @@ const publicSchema = z.object({
 
 const serverSchema = z.object({
   // Base de données
-  DATABASE_URL: z
-    .string()
-    .regex(/^mysql:\/\//, "doit être une URL mysql://user:password@host:port/base"),
+  // Validée avec new URL() (isValidDatabaseUrl) : le message d'erreur ne contient jamais la valeur.
+  DATABASE_URL: z.string().refine(isValidDatabaseUrl, INVALID_DATABASE_URL_MESSAGE),
   DB_CONNECTION_LIMIT: z.coerce.number().int().min(1).max(50).default(5),
 
   // Authentification
@@ -79,17 +80,27 @@ export function getPublicEnv(): PublicEnv {
   return publicEnv;
 }
 
+/**
+ * Valide les variables serveur d'une source donnée (sans cache).
+ * Une DATABASE_URL présente mais invalide lève une erreur dont le message est uniquement
+ * INVALID_DATABASE_URL_MESSAGE : jamais la valeur, et aucune `cause` jointe.
+ */
+export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
+  if (source.DATABASE_URL && !isValidDatabaseUrl(source.DATABASE_URL)) {
+    throw new Error(INVALID_DATABASE_URL_MESSAGE);
+  }
+  const parsed = serverSchema.safeParse(source);
+  if (!parsed.success) {
+    throw new Error(`Variables d'environnement serveur invalides :\n${formatIssues(parsed.error)}`);
+  }
+  return parsed.data;
+}
+
 /** Variables serveur (secrets). Ne jamais appeler depuis un composant client. */
 export function getServerEnv(): ServerEnv {
   if (typeof window !== "undefined") {
     throw new Error("getServerEnv() ne doit jamais être appelé côté client.");
   }
-  if (serverEnv) return serverEnv;
-
-  const parsed = serverSchema.safeParse(process.env);
-  if (!parsed.success) {
-    throw new Error(`Variables d'environnement serveur invalides :\n${formatIssues(parsed.error)}`);
-  }
-  serverEnv = parsed.data;
+  serverEnv ??= parseServerEnv(process.env);
   return serverEnv;
 }

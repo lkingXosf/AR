@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { getRestaurant, listRestaurants } from "@/features/restaurants/repository";
-import { pool } from "@/lib/db/client";
+import { closePool } from "@/lib/db/client";
 import { assertSameTenant, resolveTenant, type TenantContext } from "@/lib/db/tenant";
 import { ForbiddenError, NotFoundError } from "@/lib/errors";
 
@@ -24,7 +24,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await pool.end();
+  await closePool();
 });
 
 describe("resolveTenant", () => {

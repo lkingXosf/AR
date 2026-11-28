@@ -8,6 +8,7 @@ import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
 
 import * as schema from "../../src/lib/db/schema";
+import { assertValidDatabaseUrl } from "../../src/lib/db/url";
 
 import { loadRootEnv } from "./root-env.mjs";
 
@@ -22,6 +23,8 @@ export function loadDatabaseUrl(): string {
   loadRootEnv();
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL manquante (voir .env.example).");
+  // Erreur sans la valeur si l'URL est mal formée (sinon le mot de passe finirait dans les logs).
+  assertValidDatabaseUrl(url);
   return url;
 }
 

@@ -27,7 +27,7 @@ vi.mock("@/lib/auth/server", () => ({
 }));
 
 import { GET } from "@/app/api/files/[...path]/route";
-import { db, pool } from "@/lib/db/client";
+import { closePool, db } from "@/lib/db/client";
 import { restaurants } from "@/lib/db/schema";
 import { getStorage } from "@/lib/storage";
 
@@ -65,7 +65,7 @@ beforeEach(() => {
 });
 
 afterAll(async () => {
-  await pool.end();
+  await closePool();
   await rm(storageDir, { recursive: true, force: true });
 });
 

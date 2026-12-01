@@ -82,9 +82,11 @@ const nextConfig: NextConfig = {
     return config;
   },
 
-  // Hébergement contraint : un seul processus, pas de workers ni de compilations parallèles.
-  ...(lowResources && {
-    experimental: {
+  experimental: {
+    // forbidden() (page 403 du back-office, voir app/[locale]/forbidden.tsx).
+    authInterrupts: true,
+    // Hébergement contraint : un seul processus, pas de workers ni de compilations parallèles.
+    ...(lowResources && {
       cpus: 1,
       memoryBasedWorkersCount: false,
       workerThreads: false,
@@ -93,8 +95,8 @@ const nextConfig: NextConfig = {
       parallelServerBuildTraces: false,
       webpackMemoryOptimizations: true,
       staticGenerationMaxConcurrency: 1,
-    },
-  }),
+    }),
+  },
 };
 
 export default nextConfig;

@@ -34,12 +34,15 @@ pnpm dev                                # http://localhost:3000
 
 Créés par `pnpm db:seed`, mot de passe **`password1234`** pour tous (emails déjà vérifiés). Connexion sur `/fr/login`.
 
-| Email                | Organisation (`/fr/app/...`) | Rôle    |
-| -------------------- | ---------------------------- | ------- |
-| `owner@atlas.test`   | Atlas Food (`atlas`)         | owner   |
-| `manager@atlas.test` | Atlas Food (`atlas`)         | manager |
-| `staff@atlas.test`   | Atlas Food (`atlas`)         | staff   |
-| `owner@babel.test`   | Babel Group (`babel`)        | owner   |
+| Email                | Organisation (`/fr/app/...`)     | Rôle        |
+| -------------------- | -------------------------------- | ----------- |
+| `owner@atlas.test`   | Atlas Food (`atlas`)             | owner       |
+| `manager@atlas.test` | Atlas Food (`atlas`)             | manager     |
+| `staff@atlas.test`   | Atlas Food (`atlas`)             | staff       |
+| `owner@babel.test`   | Babel Group (`babel`)            | owner       |
+| `admin@ar.test`      | aucune : back-office `/fr/admin` | super_admin |
+
+Ces comptes n'existent que sur la base **locale** (le seed refuse toute autre base) : ne jamais les recréer en production. `admin@ar.test` est le seul compte du seed avec `is_super_admin = true` ; pour créer un super admin en production, voir [docs/security.md](docs/security.md#back-office-super-admin).
 
 Babel Group sert à vérifier l'isolation : aucun compte Atlas ne doit voir ses données. En local, les emails (vérification, réinitialisation, invitation) ne sont pas envoyés : avec `EMAIL_DRIVER=console`, leurs liens s'affichent dans le terminal de `pnpm dev`.
 

@@ -9,21 +9,8 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const session = vi.hoisted(() => ({ userId: null as string | null }));
-
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
-vi.mock("@/lib/auth/server", () => ({
-  auth: {
-    api: {
-      getSession: async () =>
-        session.userId
-          ? {
-              user: { id: session.userId, email: "u@example.test", name: "U", emailVerified: true },
-            }
-          : null,
-    },
-  },
-}));
+vi.mock("next/headers", async () => (await import("./session-mock")).nextHeadersModule);
+vi.mock("@/lib/auth/server", async () => (await import("./session-mock")).authServerModule);
 
 import {
   createCategory,
@@ -46,6 +33,7 @@ import { closePool, db } from "@/lib/db/client";
 import { categories, dishes, member, menus } from "@/lib/db/schema";
 
 import { createTenantFixture } from "./fixtures";
+import { actAs } from "./session-mock";
 
 type Fixture = Awaited<ReturnType<typeof createTenantFixture>>;
 
@@ -54,9 +42,7 @@ let a: Fixture;
 let b: Fixture;
 let staffA: string;
 
-const as = (userId: string | null) => {
-  session.userId = userId;
-};
+const as = actAs;
 
 /** Déroule un ActionResult réussi, sinon fait échouer le test avec le code d'erreur. */
 function unwrap<T>(result: { ok: true; data: T } | { ok: false; error: string }): T {
@@ -292,46 +278,34 @@ describe("isolation multi-tenant (B agit sur les données de A)", () => {
       status: 404,
     });
 
-    // Modification
-    expect(await updateMenu(b.orgSlug, { menuId: ids.menuId, isActive: false })).toEqual(NOT_FOUND);
-    expect(
-      await updateCategory(b.orgSlug, { categoryId: ids.categoryId, name: { fr: "Piraté" } }),
-    ).toEqual(NOT_FOUND);
-    expect(await updateDish(b.orgSlug, { dishId: ids.dishId, priceCents: 1 })).toEqual(NOT_FOUND);
-    expect(
-      await setDishAvailability(b.orgSlug, { dishId: ids.dishId, isAvailable: false }),
-    ).toEqual(NOT_FOUND);
-
-    // Création sous un parent de A
-    expect(
-      await createMenu(b.orgSlug, { restaurantId: a.restaurantId, name: { fr: "Intrus" } }),
-    ).toEqual(NOT_FOUND);
-    expect(await createCategory(b.orgSlug, { menuId: ids.menuId, name: { fr: "Intrus" } })).toEqual(
-      NOT_FOUND,
-    );
-    expect(
-      await createDish(b.orgSlug, {
-        categoryId: ids.categoryId,
-        name: { fr: "Intrus" },
-        priceCents: 1,
-      }),
-    ).toEqual(NOT_FOUND);
-
-    // Réordonnancement
-    expect(
-      await reorderDishes(b.orgSlug, {
-        categoryId: ids.categoryId,
-        orderedIds: [ids.dish2Id, ids.dishId],
-      }),
-    ).toEqual(NOT_FOUND);
-    expect(
-      await reorderMenus(b.orgSlug, { restaurantId: a.restaurantId, orderedIds: [ids.menuId] }),
-    ).toEqual(NOT_FOUND);
-
-    // Suppression
-    expect(await deleteDish(b.orgSlug, { dishId: ids.dishId })).toEqual(NOT_FOUND);
-    expect(await deleteCategory(b.orgSlug, { categoryId: ids.categoryId })).toEqual(NOT_FOUND);
-    expect(await deleteMenu(b.orgSlug, { menuId: ids.menuId })).toEqual(NOT_FOUND);
+    // Modification, création sous un parent de A, réordonnancement, suppression.
+    const attempts: Record<string, () => Promise<unknown>> = {
+      updateMenu: () => updateMenu(b.orgSlug, { menuId: ids.menuId, isActive: false }),
+      updateCategory: () =>
+        updateCategory(b.orgSlug, { categoryId: ids.categoryId, name: { fr: "Piraté" } }),
+      updateDish: () => updateDish(b.orgSlug, { dishId: ids.dishId, priceCents: 1 }),
+      setDishAvailability: () =>
+        setDishAvailability(b.orgSlug, { dishId: ids.dishId, isAvailable: false }),
+      createMenu: () =>
+        createMenu(b.orgSlug, { restaurantId: a.restaurantId, name: { fr: "Intrus" } }),
+      createCategory: () =>
+        createCategory(b.orgSlug, { menuId: ids.menuId, name: { fr: "Intrus" } }),
+      createDish: () =>
+        createDish(b.orgSlug, { categoryId: ids.categoryId, name: { fr: "X" }, priceCents: 1 }),
+      reorderDishes: () =>
+        reorderDishes(b.orgSlug, {
+          categoryId: ids.categoryId,
+          orderedIds: [ids.dish2Id, ids.dishId],
+        }),
+      reorderMenus: () =>
+        reorderMenus(b.orgSlug, { restaurantId: a.restaurantId, orderedIds: [ids.menuId] }),
+      deleteDish: () => deleteDish(b.orgSlug, { dishId: ids.dishId }),
+      deleteCategory: () => deleteCategory(b.orgSlug, { categoryId: ids.categoryId }),
+      deleteMenu: () => deleteMenu(b.orgSlug, { menuId: ids.menuId }),
+    };
+    for (const [name, attempt] of Object.entries(attempts)) {
+      expect(await attempt(), name).toEqual(NOT_FOUND);
+    }
 
     // Les données de A sont intactes.
     as(a.userId);

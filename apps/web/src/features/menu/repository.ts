@@ -35,7 +35,23 @@ import type {
 } from "./schemas";
 import type { MenuTree } from "./types";
 
+/** Transaction Drizzle (premier argument du callback de db.transaction). */
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 // --- Lectures unitaires (lèvent NotFoundError hors de l'organisation) ------------------
+
+/** Première ligne d'une lecture filtrée par tenantWhere(), sinon NotFoundError (404). */
+function firstInTenant<T extends { organizationId: string }>(
+  rows: T[],
+  ctx: TenantContext,
+  message: string,
+): T {
+  const row = rows[0];
+  if (!row) throw new NotFoundError(message);
+  // Défense en profondeur : redondant avec tenantWhere(), protège d'une future régression.
+  assertSameTenant(row, ctx);
+  return row;
+}
 
 async function assertRestaurant(ctx: TenantContext, restaurantId: string): Promise<void> {
   const rows = await db
@@ -43,8 +59,7 @@ async function assertRestaurant(ctx: TenantContext, restaurantId: string): Promi
     .from(restaurants)
     .where(and(tenantWhere(restaurants, ctx), eq(restaurants.id, restaurantId)))
     .limit(1);
-  if (!rows[0]) throw new NotFoundError("Restaurant introuvable");
-  assertSameTenant(rows[0], ctx);
+  firstInTenant(rows, ctx, "Restaurant introuvable");
 }
 
 export async function getMenu(ctx: TenantContext, menuId: string): Promise<Menu> {
@@ -53,9 +68,7 @@ export async function getMenu(ctx: TenantContext, menuId: string): Promise<Menu>
     .from(menus)
     .where(and(tenantWhere(menus, ctx), eq(menus.id, menuId)))
     .limit(1);
-  if (!rows[0]) throw new NotFoundError("Menu introuvable");
-  assertSameTenant(rows[0], ctx);
-  return rows[0];
+  return firstInTenant(rows, ctx, "Menu introuvable");
 }
 
 export async function getCategory(ctx: TenantContext, categoryId: string): Promise<Category> {
@@ -64,9 +77,7 @@ export async function getCategory(ctx: TenantContext, categoryId: string): Promi
     .from(categories)
     .where(and(tenantWhere(categories, ctx), eq(categories.id, categoryId)))
     .limit(1);
-  if (!rows[0]) throw new NotFoundError("Catégorie introuvable");
-  assertSameTenant(rows[0], ctx);
-  return rows[0];
+  return firstInTenant(rows, ctx, "Catégorie introuvable");
 }
 
 export async function getDish(ctx: TenantContext, dishId: string): Promise<Dish> {
@@ -75,9 +86,7 @@ export async function getDish(ctx: TenantContext, dishId: string): Promise<Dish>
     .from(dishes)
     .where(and(tenantWhere(dishes, ctx), eq(dishes.id, dishId)))
     .limit(1);
-  if (!rows[0]) throw new NotFoundError("Plat introuvable");
-  assertSameTenant(rows[0], ctx);
-  return rows[0];
+  return firstInTenant(rows, ctx, "Plat introuvable");
 }
 
 // --- Listes ----------------------------------------------------------------------------
@@ -261,17 +270,26 @@ export async function deleteDish(ctx: TenantContext, dishId: string): Promise<vo
 
 // --- Réordonnancement ------------------------------------------------------------------
 
-/** `orderedIds` doit contenir exactement les enfants existants du parent (ni plus, ni moins). */
-function isSameSet(existing: { id: string }[], orderedIds: string[]): boolean {
-  if (existing.length !== orderedIds.length) return false;
-  const wanted = new Set(orderedIds);
-  return existing.every((row) => wanted.has(row.id));
-}
-
 /**
  * Applique position = index dans `orderedIds`, en une transaction.
- * @returns false si la liste ne correspond pas exactement aux enfants du parent.
+ * `orderedIds` doit contenir exactement les enfants existants du parent (ni plus, ni moins).
+ * @returns false si ce n'est pas le cas (rien n'est modifié).
  */
+async function applyOrder(
+  existing: { id: string }[],
+  orderedIds: string[],
+  setPosition: (tx: Transaction, id: string, position: number) => Promise<unknown>,
+): Promise<boolean> {
+  const wanted = new Set(orderedIds);
+  if (existing.length !== orderedIds.length || !existing.every((row) => wanted.has(row.id))) {
+    return false;
+  }
+  await db.transaction(async (tx) => {
+    for (const [position, id] of orderedIds.entries()) await setPosition(tx, id, position);
+  });
+  return true;
+}
+
 export async function reorderMenus(
   ctx: TenantContext,
   restaurantId: string,
@@ -280,17 +298,12 @@ export async function reorderMenus(
   await assertRestaurant(ctx, restaurantId);
   const scope = and(tenantWhere(menus, ctx), eq(menus.restaurantId, restaurantId));
   const existing = await db.select({ id: menus.id }).from(menus).where(scope);
-  if (!isSameSet(existing, orderedIds)) return false;
-
-  await db.transaction(async (tx) => {
-    for (const [position, id] of orderedIds.entries()) {
-      await tx
-        .update(menus)
-        .set({ position })
-        .where(and(scope, eq(menus.id, id)));
-    }
-  });
-  return true;
+  return applyOrder(existing, orderedIds, (tx, id, position) =>
+    tx
+      .update(menus)
+      .set({ position })
+      .where(and(scope, eq(menus.id, id))),
+  );
 }
 
 export async function reorderCategories(
@@ -301,17 +314,12 @@ export async function reorderCategories(
   const menu = await getMenu(ctx, menuId);
   const scope = and(tenantWhere(categories, ctx), eq(categories.menuId, menu.id));
   const existing = await db.select({ id: categories.id }).from(categories).where(scope);
-  if (!isSameSet(existing, orderedIds)) return false;
-
-  await db.transaction(async (tx) => {
-    for (const [position, id] of orderedIds.entries()) {
-      await tx
-        .update(categories)
-        .set({ position })
-        .where(and(scope, eq(categories.id, id)));
-    }
-  });
-  return true;
+  return applyOrder(existing, orderedIds, (tx, id, position) =>
+    tx
+      .update(categories)
+      .set({ position })
+      .where(and(scope, eq(categories.id, id))),
+  );
 }
 
 export async function reorderDishes(
@@ -322,15 +330,10 @@ export async function reorderDishes(
   const category = await getCategory(ctx, categoryId);
   const scope = and(tenantWhere(dishes, ctx), eq(dishes.categoryId, category.id));
   const existing = await db.select({ id: dishes.id }).from(dishes).where(scope);
-  if (!isSameSet(existing, orderedIds)) return false;
-
-  await db.transaction(async (tx) => {
-    for (const [position, id] of orderedIds.entries()) {
-      await tx
-        .update(dishes)
-        .set({ position })
-        .where(and(scope, eq(dishes.id, id)));
-    }
-  });
-  return true;
+  return applyOrder(existing, orderedIds, (tx, id, position) =>
+    tx
+      .update(dishes)
+      .set({ position })
+      .where(and(scope, eq(dishes.id, id))),
+  );
 }

@@ -1,4 +1,13 @@
-import { boolean, char, index, json, mysqlTable, timestamp, varchar } from "drizzle-orm/mysql-core";
+import {
+  boolean,
+  char,
+  index,
+  json,
+  mysqlTable,
+  timestamp,
+  unique,
+  varchar,
+} from "drizzle-orm/mysql-core";
 
 import { organization } from "./auth";
 
@@ -36,7 +45,12 @@ export const restaurants = mysqlTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (table) => [index("restaurants_organization_id_idx").on(table.organizationId)],
+  (table) => [
+    index("restaurants_organization_id_idx").on(table.organizationId),
+    // Cible de la clé étrangère composite menus(restaurant_id, organization_id) :
+    // un menu ne peut pas pointer vers le restaurant d'une autre organisation.
+    unique("restaurants_id_organization_uq").on(table.id, table.organizationId),
+  ],
 );
 
 export type Restaurant = typeof restaurants.$inferSelect;

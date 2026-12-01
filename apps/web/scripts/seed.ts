@@ -1,16 +1,16 @@
 /**
  * pnpm db:seed : données de développement LOCAL (comptes documentés dans le README).
- * - Atlas Food : un owner, un manager et un staff + 1 restaurant ;
- * - Babel Group : un owner + 1 restaurant (pour vérifier l'isolation à la main) ;
+ * - Atlas Food : un owner, un manager et un staff + 1 restaurant (avec un menu vide) ;
+ * - Babel Group : un owner + 1 restaurant avec un menu vide (pour vérifier l'isolation à la main) ;
  * - un super_admin du back-office /admin (admin@ar.test), membre d'aucune organisation.
  * is_super_admin n'est écrit QUE par ce script (base locale) : jamais par l'app.
- * Idempotent : ce qui existe déjà (organisation, compte, appartenance, restaurant) est conservé,
+ * Idempotent : ce qui existe déjà (organisation, compte, appartenance, restaurant, menu) est conservé,
  * seul ce qui manque est ajouté. Refuse toute base non locale. Jamais de données réelles.
  */
 import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
 
-import { account, member, organization, restaurants, user } from "../src/lib/db/schema";
+import { account, member, menus, organization, restaurants, user } from "../src/lib/db/schema";
 
 import { assertLocalDatabase, connect, loadDatabaseUrl } from "./lib/db";
 
@@ -144,15 +144,31 @@ try {
     }
 
     // Restaurant
-    const hasRestaurant = await db
+    const existingRestaurant = await db
       .select({ id: restaurants.id })
       .from(restaurants)
       .where(eq(restaurants.slug, item.restaurant.slug))
       .limit(1);
-    if (hasRestaurant.length === 0) {
+    let restaurantId = existingRestaurant[0]?.id;
+    if (!restaurantId) {
+      restaurantId = crypto.randomUUID();
       await db
         .insert(restaurants)
-        .values({ organizationId, isPublished: true, ...item.restaurant });
+        .values({ id: restaurantId, organizationId, isPublished: true, ...item.restaurant });
+    }
+
+    // Menu principal, vide (les plats de démo arrivent avec l'issue #10).
+    const hasMenu = await db
+      .select({ id: menus.id })
+      .from(menus)
+      .where(eq(menus.restaurantId, restaurantId))
+      .limit(1);
+    if (hasMenu.length === 0) {
+      await db.insert(menus).values({
+        organizationId,
+        restaurantId,
+        name: { fr: "Carte", ar: "القائمة", en: "Menu" },
+      });
     }
   }
 

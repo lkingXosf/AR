@@ -2,7 +2,15 @@
  * Fabriques de données pour les tests (accès direct à la base autorisé hors de src/).
  */
 import { db } from "@/lib/db/client";
-import { member, organization, restaurants, user } from "@/lib/db/schema";
+import {
+  categories,
+  dishes,
+  member,
+  menus,
+  organization,
+  restaurants,
+  user,
+} from "@/lib/db/schema";
 import type { Role } from "@/lib/db/tenant";
 
 let counter = 0;
@@ -45,4 +53,36 @@ export async function createTenantFixture(role: Role = "owner") {
   });
 
   return { userId, organizationId, orgSlug, restaurantId };
+}
+
+type TenantFixture = Awaited<ReturnType<typeof createTenantFixture>>;
+
+/** Crée un menu → une catégorie → un plat dans le restaurant d'une fixture. */
+export async function createMenuFixture(tenant: TenantFixture) {
+  const menuId = crypto.randomUUID();
+  const categoryId = crypto.randomUUID();
+  const dishId = crypto.randomUUID();
+  const { organizationId } = tenant;
+
+  await db.insert(menus).values({
+    id: menuId,
+    organizationId,
+    restaurantId: tenant.restaurantId,
+    name: { fr: "Carte", en: "Menu" },
+  });
+  await db.insert(categories).values({
+    id: categoryId,
+    organizationId,
+    menuId,
+    name: { fr: "Entrées", ar: "مقبلات" },
+  });
+  await db.insert(dishes).values({
+    id: dishId,
+    organizationId,
+    categoryId,
+    name: { fr: "Harira" },
+    priceCents: 2500,
+  });
+
+  return { menuId, categoryId, dishId };
 }

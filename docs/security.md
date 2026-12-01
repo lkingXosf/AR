@@ -70,6 +70,7 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 - Les insertions renseignent `organizationId: ctx.organizationId`.
 - Une ressource d'une autre organisation est traitée comme **introuvable** (404), pour ne pas révéler son existence.
 - `assertSameTenant(row, ctx)` vérifie en plus toute ligne obtenue par un autre chemin (jointure, lecture indirecte).
+- **Tables hiérarchiques** (menus → catégories → plats) : l'enfant référence son parent par une clé étrangère **composite** `(parent_id, organization_id) → parent(id, organization_id)`. MySQL refuse alors tout rattachement à un parent d'une autre organisation. C'est un filet de sécurité : le repository doit quand même lire le parent avec `tenantWhere()` avant d'écrire, et répondre 404 s'il est introuvable. Toute nouvelle table enfant (ex. `dish_models`) suit le même modèle.
 
 ### 4. Tests d'isolation obligatoires
 

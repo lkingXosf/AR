@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/auth/constants";
 import { ORG_ROLES } from "@/lib/auth/permissions";
+import type { LocalizedText } from "@/lib/db/schema/menu";
 
 /**
  * Schémas Zod élémentaires partagés par plusieurs modules (auth, organizations).
@@ -35,3 +36,38 @@ export const organizationSlugSchema = z
 export const orgRoleSchema = z.enum(ORG_ROLES);
 
 export const localeSchema = z.enum(["fr", "ar", "en"]).default("fr");
+
+/** Longueurs maximales des textes traduisibles du menu (par langue). */
+export const LOCALIZED_NAME_MAX = 120;
+export const LOCALIZED_DESCRIPTION_MAX = 1000;
+
+/**
+ * Texte traduisible { fr?, ar?, en? } (colonnes JSON du menu, type LocalizedText du schéma).
+ * - langues inconnues refusées (strict) ;
+ * - chaque valeur est trimée, une valeur vide est retirée ;
+ * - au moins une langue doit rester renseignée.
+ */
+export function localizedTextSchema(maxLength: number) {
+  const value = z.string().trim().max(maxLength).optional();
+  return z
+    .strictObject({ fr: value, ar: value, en: value })
+    .transform((text) => {
+      const entries = Object.entries(text).filter(
+        (entry): entry is [keyof typeof text, string] =>
+          typeof entry[1] === "string" && entry[1] !== "",
+      );
+      return Object.fromEntries(entries) as LocalizedText;
+    })
+    .refine((text) => Object.keys(text).length > 0, {
+      message: "au moins une langue est obligatoire",
+    });
+}
+
+export const localizedNameSchema = localizedTextSchema(LOCALIZED_NAME_MAX);
+export const localizedDescriptionSchema = localizedTextSchema(LOCALIZED_DESCRIPTION_MAX);
+
+/** Prix en centimes : entier positif ou nul, plafonné à 1 000 000,00. */
+export const priceCentsSchema = z.number().int().min(0).max(100_000_000);
+
+/** Position d'affichage dans le parent. */
+export const positionSchema = z.number().int().min(0).max(10_000);

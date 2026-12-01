@@ -99,6 +99,22 @@ organization
 - Les fichiers stockés sont rangés sous `{organizationId}/{restaurantId}/...`.
 - Le menu public est lu par un repository dédié, en lecture seule, limité aux champs publics des restaurants publiés.
 
+### Modèle de données du menu
+
+Schéma : `apps/web/src/lib/db/schema/menu.ts` (migration `0001_menu`).
+
+| Table        | Parent        | Colonnes principales                                                                      |
+| ------------ | ------------- | ----------------------------------------------------------------------------------------- |
+| `menus`      | `restaurants` | `name` (JSON i18n), `is_active`, `position`                                               |
+| `categories` | `menus`       | `name`, `description` (JSON i18n), `position`                                             |
+| `dishes`     | `categories`  | `name`, `description` (JSON i18n), `price_cents`, `is_available`, `position`, `image_key` |
+
+- **Textes traduisibles** : colonnes JSON `{ fr?, ar?, en? }` (type `LocalizedText`), validées par `localizedNameSchema` / `localizedDescriptionSchema` (`src/lib/validation.ts`) : valeurs trimées, langues vides retirées, au moins une langue.
+- **Prix** : entier en centimes (`price_cents`, jamais de flottant), dans la devise du restaurant (`restaurants.currency`).
+- **Ordre** : `position` dans le parent, index `(parent_id, organization_id, position)`.
+- **Même organisation que le parent, garanti par MySQL** : chaque enfant référence son parent par une clé étrangère composite `(parent_id, organization_id) → parent(id, organization_id)`. Une catégorie ou un plat ne peut donc pas être rattaché à un parent d'une autre organisation, même en cas de bug applicatif. Les repositories vérifient en plus le parent avec `tenantWhere()` avant d'écrire (message d'erreur propre plutôt qu'une erreur SQL).
+- **Suppression** : en cascade (restaurant → menus → catégories → plats).
+
 ### Rôles
 
 | Rôle          | Portée       | Droits                                                     |

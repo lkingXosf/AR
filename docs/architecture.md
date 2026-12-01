@@ -41,7 +41,7 @@ Dans `apps/web/src/` :
 ```
 app/          # Routes uniquement (pages fines qui assemblent des features)
   api/auth/[...all]     # Handler Better Auth
-  api/files/[...path]   # Fichiers stockés, servis après contrôle d'accès (à venir)
+  api/files/[...path]   # Fichiers stockés, servis après contrôle d'accès
 features/     # Code métier, un dossier par module
 components/   # UI générique réutilisable (ui/, layout/), sans logique métier
 lib/

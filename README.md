@@ -107,15 +107,7 @@ STORAGE_LOCAL_PATH=/home/u134372215/ar-storage
 
 Le chemin doit être absolu : en production, un chemin relatif, absent ou situé dans le dossier de l'app fait échouer le démarrage avec un message clair (`STORAGE_LOCAL_PATH invalide : …`). Le dossier est créé au premier upload (droits `0o750`). À inclure dans les sauvegardes de l'hébergement.
 
-**Migrations** : à chaque déploiement qui contient une nouvelle migration, lancer `pnpm db:migrate` avec `DATABASE_URL` pointant sur la base Hostinger (depuis le terminal SSH de l'hébergement, ou depuis un poste autorisé dans « MySQL distant »). Les scripts `db:reset` et `db:seed` refusent toute base non locale.
-
-**Ordre obligatoire : la migration AVANT le code.** Hostinger redéploie `main` dès le merge : si le code qui lit une nouvelle table arrive avant la migration, les pages concernées échouent (table inexistante). Pour une PR qui ajoute une migration (ex. `0002_qr_codes.sql`, issue #11) :
-
-1. Une fois la PR approuvée, **avant de la merger**, se connecter en SSH à Hostinger.
-2. Appliquer la migration de la branche de la PR sur la base de production : depuis un clone du repo (terminal SSH, ou poste autorisé dans « MySQL distant »), `git fetch && git checkout <branche>`, `pnpm install --frozen-lockfile`, puis `pnpm db:migrate` avec la `DATABASE_URL` de production. Vérifier : `mysql u134372215_armenu -e "SHOW TABLES LIKE 'qr_codes';"`.
-3. Revenir sur `main` (`git checkout main`), puis merger la PR : le redéploiement trouve la table déjà créée.
-
-Les migrations sont additives (nouvelles tables, nouvelles colonnes) : le code déjà en production continue de fonctionner une fois la migration appliquée. Une migration destructive (suppression ou renommage) se fait en deux PR : d'abord le code qui ne lit plus l'ancienne colonne, puis la migration.
+**Migrations** : la base de production se migre en SSH avec `scripts/migrate-prod.sh` (sauvegarde préalable, liste des migrations à appliquer, confirmation, `DATABASE_URL` en saisie masquée). **La migration d'une PR s'applique AVANT son merge.** Procédure complète : [docs/deployment.md](docs/deployment.md). Les scripts `db:reset` et `db:seed` refusent toute base non locale.
 
 ## Documentation
 

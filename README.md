@@ -55,7 +55,7 @@ Le seed crée aussi des menus réalistes. Données : `apps/web/scripts/seed-data
 
 - Les versions `/ar/m/atlas-marrakech` (de droite à gauche) et `/en/m/atlas-marrakech` utilisent les mêmes données.
 - **Idempotent** : relancer `pnpm db:seed` ne crée aucun doublon. Menus, catégories et plats sont retrouvés par leur nom FR et **mis à jour** (textes, prix, disponibilité, ordre). Pour tout remettre à zéro : `pnpm db:reset`.
-- **Photos d'exemple** : pas encore dans le seed. Elles arriveront avec l'upload des photos (PR #60) : images générées localement, sans texte ni téléchargement, passées par le même pipeline que l'upload. 12 plats sur 15 auront une photo.
+- **Photos d'exemple** : 12 plats d'Atlas sur 15 ont une photo (3 sans : salade marocaine, kefta, jus d'orange, pour tester l'affichage sans image). Les images sont **générées localement** avec sharp (aplat et dégradé, sans texte, 1200×900), jamais téléchargées. Elles passent par le **même pipeline** que l'upload (`storeDishImage` : contrôle des octets, WebP sans métadonnées, `tenantStorageKey`). Relancer le seed réutilise les photos existantes ; `pnpm db:reset` les supprime avec le stockage, puis le seed les régénère.
 
 Babel Group sert à vérifier l'isolation : aucun compte Atlas ne doit voir ses données. En local, les emails (vérification, réinitialisation, invitation) ne sont pas envoyés : avec `EMAIL_DRIVER=console`, leurs liens s'affichent dans le terminal de `pnpm dev`.
 

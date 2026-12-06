@@ -89,6 +89,8 @@ L'app Next.js est dans `apps/web`, mais elle dépend du workspace pnpm (`package
 - **Migrations** : `pnpm db:migrate` (drizzle-kit) et les scripts de base lisent aussi ce `.env` racine, après `apps/web/.env.local`.
 - Le `.env` racine est ignoré par Git (règle `.env*` du `.gitignore`) : ne jamais le commiter.
 
+**sharp (photos des plats)** : dépendance de production de `apps/web`, avec des binaires précompilés par plateforme (`@img/sharp-linux-x64` et `@img/sharp-libvips-linux-x64` sur Hostinger, glibc). Ils s'installent comme dépendances optionnelles, sans script de compilation : c'est pourquoi `allowBuilds.sharp` reste à `false` dans `pnpm-workspace.yaml`. Next exclut sharp du bundle serveur par défaut (`serverExternalPackages`), avec Turbopack comme avec webpack : aucun réglage n'est nécessaire.
+
 **Node 24** : Hostinger ne propose pas de version au-delà de Node 24. Le repo vise donc Node 24 LTS partout : [`.nvmrc`](.nvmrc) (version exacte utilisée en local et par la CI), `engines.node` (`>=24`) dans `package.json`, et `@types/node` en 24 pour que TypeScript signale toute API Node plus récente. Ne pas utiliser d'API propre à Node 25 ou plus.
 
 > Si l'hébergeur impose `apps/web` comme dossier racine, il faudra rendre l'app autonome (sortie `standalone` de Next.js ou copie des configs partagées) : à traiter dans une PR dédiée.

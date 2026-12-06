@@ -25,7 +25,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArViewer, type DishOption } from "@/features/ar-viewer";
+import { ArViewer } from "@/features/ar-viewer";
+import type { DishOption } from "@/features/dish-models";
 import { cn } from "@/lib/utils/cn";
 
 import type { GenerationJob } from "../types";

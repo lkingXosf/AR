@@ -85,6 +85,7 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 - Seuls les menus **actifs** sont lus. Les plats épuisés sont renvoyés avec `isAvailable: false` (décision produit : affichés « épuisé »).
 - Jointures par clé **et** par organisation (menu → restaurant, catégorie → menu, plat → catégorie), en plus des clés étrangères composites du schéma : deux organisations ne se mélangent jamais.
 - **Photos** : servies par `/api/public-menu/[slug]/dishes/[dishId]/image`, sans `organization_id` dans l'URL. La clé de stockage est relue côté serveur et doit être sous `{organizationId}/{restaurantId}/public/...` de ce restaurant ; seuls les types `image/*` sont servis.
+- **Modèles 3D** : servis par `/api/public-menu/[slug]/dishes/[dishId]/model`, avec les mêmes règles que les photos (restaurant publié, menu actif, plat visible, fichier sous `{organizationId}/{restaurantId}/public/...` de ce restaurant, extension `.glb` uniquement). La lecture (`getPublicDishModelsBySlug`, `getPublicDishModelKey`) est dans le repository de `public-menu` et ne renvoie que la largeur réelle et l’URL publique.
 - Toute nouvelle exception doit être documentée ici et validée en relecture.
 
 ### Fichiers

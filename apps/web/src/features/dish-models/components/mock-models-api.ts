@@ -4,7 +4,7 @@ const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Implémentation FICTIVE : le fichier reste dans le navigateur (URL blob:).
- * TODO(ar-viewer) : brancher sur l'upload .glb via le stockage et la table dish_models (plateforme).
+ * Utilisée par la démo (/demo/models) ; les données réelles passent par server-models-api.ts.
  */
 export function createMockModelsApi(): ModelsApi {
   return {

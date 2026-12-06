@@ -2,6 +2,7 @@
  * Données de l'éditeur du dashboard (Server Components), construites à partir des queries du
  * module (requireTenant() appliqué par chacune).
  */
+import { getRestaurantModels } from "@/features/dish-models";
 import { getOrganizationRestaurant } from "@/features/restaurants";
 import { getStorage } from "@/lib/storage";
 
@@ -27,7 +28,11 @@ export async function getMenuEditorData(
 
   if (!active) return { restaurant, categories: [], menus: summary, activeMenuId: null };
 
-  const tree = await getMenuWithItems(orgSlug, active.id);
+  const [tree, { models }] = await Promise.all([
+    getMenuWithItems(orgSlug, active.id),
+    getRestaurantModels(orgSlug, restaurant.id, restaurant.defaultLocale),
+  ]);
+  const modelByDish = new Map(models.filter((m) => m.dishId).map((m) => [m.dishId!, m]));
   const storage = getStorage();
   const categories: EditorCategory[] = tree.categories.map((category) => ({
     id: category.id,
@@ -46,8 +51,18 @@ export async function getMenuEditorData(
       position: dish.position,
       // /api/files contrôle l'accès (membre de l'organisation ou menu publié).
       photoUrl: dish.imageKey ? storage.getUrl(dish.imageKey) : null,
-      // TODO(dish_models) : modèle 3D du plat (table dish_models).
-      model: null,
+      model: (() => {
+        const model = modelByDish.get(dish.id);
+        return model
+          ? {
+              id: model.id,
+              glbUrl: model.glbUrl,
+              usdzUrl: null,
+              posterUrl: null,
+              realWidthCm: model.realWidthCm,
+            }
+          : null;
+      })(),
     })),
   }));
 

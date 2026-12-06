@@ -4,3 +4,4 @@ export * from "./auth";
 export * from "./restaurants";
 export * from "./menu";
 export * from "./qr-codes";
+export * from "./dish-models";

@@ -1,6 +1,6 @@
 /**
  * Modèles 3D d'un restaurant (table dish_models, phase 2 côté plateforme).
- * PROPOSITION de contrat, comme features/menu/schemas.ts.
+ * Contrat de la page « Modèles 3D » (lu par queries.ts, écrit par actions.ts).
  */
 export type DishModelRecord = {
   id: string;

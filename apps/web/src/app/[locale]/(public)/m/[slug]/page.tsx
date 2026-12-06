@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   DEMO_RESTAURANT_SLUG,
-  getPublicMenu,
+  getPublicMenuWithModels,
   PublicMenuView,
   toDemoPublicMenu,
   type PublicMenuViewData,
@@ -19,8 +19,7 @@ async function loadMenu(slug: string): Promise<PublicMenuViewData | null> {
   // Lecture en base à chaque requête (pas encore de cache, voir le README du module) :
   // sans connection(), Next tenterait de la prérendre.
   await connection();
-  // TODO(dish_models) : ajouter le modèle 3D de chaque plat quand la table existera.
-  return getPublicMenu(slug);
+  return getPublicMenuWithModels(slug);
 }
 
 export async function generateMetadata({

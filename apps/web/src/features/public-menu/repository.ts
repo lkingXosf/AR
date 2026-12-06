@@ -15,7 +15,7 @@
 import { and, asc, eq, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db/client";
-import { categories, dishes, menus, restaurants } from "@/lib/db/schema";
+import { categories, dishes, dishModels, menus, restaurants } from "@/lib/db/schema";
 import { parseStorageKey } from "@/lib/storage/keys";
 
 import type { PublicCategory, PublicMenu, PublicMenuSection, PublicRestaurant } from "./types";
@@ -184,4 +184,68 @@ export async function getPublicDishImageKey(slug: string, dishId: string): Promi
 
   const [row] = await selectVisibleDishes(restaurant, eq(dishes.id, dishId)).limit(1);
   return row && isPublicImageKey(row.imageKey, restaurant) ? row.imageKey : null;
+}
+
+// --- Modèles 3D (table dish_models) --------------------------------------------------
+
+/** URL publique du modèle 3D d'un plat (sans organization_id ni clé de stockage). */
+export function publicDishModelUrl(slug: string, dishId: string): string {
+  return `/api/public-menu/${encodeURIComponent(slug)}/dishes/${encodeURIComponent(dishId)}/model`;
+}
+
+/**
+ * Modèles 3D des plats VISIBLES d'un restaurant publié : dishId -> largeur réelle (cm).
+ * Mêmes règles que le menu (menus actifs, jointures par organisation) ; un modèle n'est
+ * retenu que si son fichier est rangé sous {organizationId}/{restaurantId}/public/.
+ */
+export async function getPublicDishModelsBySlug(
+  slug: string,
+): Promise<Record<string, { realWidthCm: number | null }>> {
+  const restaurant = await findPublishedRestaurant(slug);
+  if (!restaurant) return {};
+
+  const visible = new Set((await selectVisibleDishes(restaurant)).map((row) => row.dishId));
+  const rows = await db
+    .select({
+      dishId: dishModels.dishId,
+      fileKey: dishModels.fileKey,
+      realWidthCm: dishModels.realWidthCm,
+    })
+    .from(dishModels)
+    .where(
+      and(
+        eq(dishModels.restaurantId, restaurant.id),
+        eq(dishModels.organizationId, restaurant.organizationId),
+      ),
+    );
+
+  const models: Record<string, { realWidthCm: number | null }> = {};
+  for (const row of rows) {
+    if (row.dishId && visible.has(row.dishId) && isPublicImageKey(row.fileKey, restaurant)) {
+      models[row.dishId] = { realWidthCm: row.realWidthCm };
+    }
+  }
+  return models;
+}
+
+/** Clé du .glb d'un plat VISIBLE d'un restaurant publié (serveur uniquement : route du modèle). */
+export async function getPublicDishModelKey(slug: string, dishId: string): Promise<string | null> {
+  const restaurant = await findPublishedRestaurant(slug);
+  if (!restaurant) return null;
+
+  const [visible] = await selectVisibleDishes(restaurant, eq(dishes.id, dishId)).limit(1);
+  if (!visible) return null;
+
+  const [row] = await db
+    .select({ fileKey: dishModels.fileKey })
+    .from(dishModels)
+    .where(
+      and(
+        eq(dishModels.dishId, dishId),
+        eq(dishModels.restaurantId, restaurant.id),
+        eq(dishModels.organizationId, restaurant.organizationId),
+      ),
+    )
+    .limit(1);
+  return row && isPublicImageKey(row.fileKey, restaurant) ? row.fileKey : null;
 }

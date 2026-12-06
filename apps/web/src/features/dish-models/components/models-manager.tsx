@@ -29,19 +29,25 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils/cn";
 
-import { checkGlbFile } from "../glb";
+import { ArViewer, checkGlbFile } from "@/features/ar-viewer";
+
 import type { DishModelRecord, DishOption } from "../types";
 
-import { ArViewer } from "./ar-viewer";
 import { createMockModelsApi } from "./mock-models-api";
+import { createServerModelsApi } from "./server-models-api";
+
+export type ModelsSource =
+  { kind: "demo" } | { kind: "live"; orgSlug: string; restaurantId: string };
 
 const NO_DISH = "__none__";
 
 /** Page « Modèles 3D » : upload .glb, aperçu 3D, largeur réelle, association à un plat. */
 export function ModelsManager({
+  source,
   dishes,
   initialModels = [],
 }: {
+  source: ModelsSource;
   dishes: DishOption[];
   initialModels?: DishModelRecord[];
 }) {
@@ -49,8 +55,17 @@ export function ModelsManager({
   const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
   const format = useFormatter();
-  // TODO(ar-viewer) : remplacer par les actions de la plateforme.
-  const api = useMemo(() => createMockModelsApi(), []);
+  const orgSlug = source.kind === "live" ? source.orgSlug : null;
+  const restaurantId = source.kind === "live" ? source.restaurantId : null;
+  const api = useMemo(
+    () =>
+      orgSlug && restaurantId
+        ? createServerModelsApi(orgSlug, restaurantId)
+        : createMockModelsApi(),
+    [orgSlug, restaurantId],
+  );
+  const errorMessage = (code: string) =>
+    tErrors.has(code as "UNKNOWN") ? tErrors(code as "UNKNOWN") : tErrors("UNKNOWN");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [models, setModels] = useState<DishModelRecord[]>(initialModels);
@@ -72,7 +87,7 @@ export function ModelsManager({
     setUploading(true);
     const result = await api.upload(file);
     setUploading(false);
-    if (!result.ok) return setUploadError(tErrors("UNKNOWN"));
+    if (!result.ok) return setUploadError(errorMessage(result.error));
     setModels((current) => [result.data, ...current]);
     setSelectedId(result.data.id);
   }
@@ -90,7 +105,7 @@ export function ModelsManager({
     const result = await api.update(model.id, patch);
     if (!result.ok) {
       setModels(snapshot);
-      toast.error(tErrors("UNKNOWN"));
+      toast.error(errorMessage(result.error));
     } else {
       toast.success(t("saved"));
     }
@@ -104,7 +119,7 @@ export function ModelsManager({
     const result = await api.remove(model.id);
     if (!result.ok) {
       setModels(snapshot);
-      toast.error(tErrors("UNKNOWN"));
+      toast.error(errorMessage(result.error));
     }
   }
 

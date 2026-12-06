@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/empty-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ModelsManager, type DishModelRecord } from "@/features/ar-viewer";
+import { ModelsManager, type DishModelRecord } from "@/features/dish-models";
 import { DEMO_MENU } from "@/features/menu";
 import { ModelGenerator } from "@/features/model-generation";
 import { isLocale, defaultLocale } from "@/i18n/config";
@@ -42,7 +42,7 @@ export default async function DemoModelsPage() {
           <TabsTrigger value="generate">{tGeneration("tabGenerate")}</TabsTrigger>
         </TabsList>
         <TabsContent value="upload">
-          <ModelsManager initialModels={models} dishes={options} />
+          <ModelsManager source={{ kind: "demo" }} initialModels={models} dishes={options} />
         </TabsContent>
         <TabsContent value="generate">
           <ModelGenerator dishes={options} />

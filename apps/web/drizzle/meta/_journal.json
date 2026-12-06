@@ -22,6 +22,13 @@
       "when": 1796159462716,
       "tag": "0002_qr_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796564472505,
+      "tag": "0003_dish_models",
+      "breakpoints": true
     }
   ]
 }

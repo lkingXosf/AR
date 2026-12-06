@@ -1,31 +1,51 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
 import { PageHeader } from "@/components/layout/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ModelsManager } from "@/features/ar-viewer";
+import { getRestaurantModels, ModelsManager } from "@/features/dish-models";
 import { ModelGenerator } from "@/features/model-generation";
 
-// L'appartenance du restaurant est vérifiée par le layout r/[restaurantId].
-export default async function ModelsPage() {
+import { withTenantGuard } from "../../../../../_lib/tenant-guard";
+
+type Props = PageProps<"/[locale]/app/[org]/r/[restaurantId]/models">;
+
+export default async function ModelsPage({ params }: Props) {
   const t = await getTranslations("dashboard.nav");
   const tModels = await getTranslations("models");
-  const tGeneration = await getTranslations("modelGeneration");
   return (
     <>
       <PageHeader title={t("models")} description={tModels("description")} />
-      {/* TODO(ar-viewer) : plats et modèles du restaurant via les queries de la plateforme. */}
-      <Tabs defaultValue="upload" className="gap-6">
-        <TabsList>
-          <TabsTrigger value="upload">{tGeneration("tabUpload")}</TabsTrigger>
-          <TabsTrigger value="generate">{tGeneration("tabGenerate")}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="upload">
-          <ModelsManager dishes={[]} />
-        </TabsContent>
-        <TabsContent value="generate">
-          <ModelGenerator dishes={[]} />
-        </TabsContent>
-      </Tabs>
+      <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+        <ModelsLoader params={params} />
+      </Suspense>
     </>
+  );
+}
+
+async function ModelsLoader({ params }: Pick<Props, "params">) {
+  const { locale, org, restaurantId } = await params;
+  const tGeneration = await getTranslations("modelGeneration");
+  const { models, dishes } = await withTenantGuard(() =>
+    getRestaurantModels(org, restaurantId, locale),
+  );
+  return (
+    <Tabs defaultValue="upload" className="gap-6">
+      <TabsList>
+        <TabsTrigger value="upload">{tGeneration("tabUpload")}</TabsTrigger>
+        <TabsTrigger value="generate">{tGeneration("tabGenerate")}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="upload">
+        <ModelsManager
+          source={{ kind: "live", orgSlug: org, restaurantId }}
+          dishes={dishes}
+          initialModels={models}
+        />
+      </TabsContent>
+      <TabsContent value="generate">
+        <ModelGenerator dishes={dishes} />
+      </TabsContent>
+    </Tabs>
   );
 }

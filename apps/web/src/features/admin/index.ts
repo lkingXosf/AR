@@ -3,7 +3,8 @@
 // qui appellent requireSuperAdmin().
 export { requireAdminAccess } from "./access";
 export { AdminGate } from "./components/admin-gate";
-export { getPlatformStats } from "./queries";
+export { setOrganizationPlan, setSubscriptionStatus } from "./actions";
+export { getAdminConsoleData, getPlatformStats } from "./queries";
 export type { PlatformStats } from "./types";
 
 // Interface (binôme) : console du back-office.

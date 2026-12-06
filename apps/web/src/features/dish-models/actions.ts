@@ -7,6 +7,7 @@
 import { z } from "zod";
 
 import { checkGlbHeader } from "@/features/ar-viewer";
+import { checkQuota } from "@/features/billing";
 import {
   appErrorCode,
   fail,
@@ -86,12 +87,17 @@ export async function uploadDishModel(
 export async function updateDishModel(
   orgSlug: string,
   input: unknown,
-): Promise<ActionResult<void, CommonActionError>> {
+): Promise<ActionResult<void, CommonActionError | "QUOTA_EXCEEDED">> {
   return guarded(async () => {
     const ctx = await requireTenant(orgSlug, "manager");
     const parsed = updateDishModelSchema.safeParse(input);
     if (!parsed.success) return invalidInput(parsed.error);
     const { modelId, ...patch } = parsed.data;
+    // Quota « plats en réalité augmentée » : compté quand un modèle est associé à un plat.
+    if (patch.dishId) {
+      const quota = await checkQuota(ctx, "arModels");
+      if (!quota.allowed) return fail("QUOTA_EXCEEDED");
+    }
     await updateModel(ctx, modelId, patch);
     return ok();
   });

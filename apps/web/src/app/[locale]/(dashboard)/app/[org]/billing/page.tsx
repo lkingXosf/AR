@@ -1,26 +1,30 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
 import { PageHeader } from "@/components/layout/empty-state";
-import { BillingOverview, type SubscriptionOverview } from "@/features/billing";
+import { Skeleton } from "@/components/ui/skeleton";
+import { BillingOverview, getSubscriptionOverview } from "@/features/billing";
 
-/**
- * TODO(billing) : abonnement et consommation réels via la query de la plateforme
- * (requireTenant(org, "owner") : seuls les owners voient la facturation).
- */
-const SAMPLE: SubscriptionOverview = {
-  planId: "free",
-  status: "trialing",
-  currentPeriodEnd: "2026-12-31",
-  usage: { restaurants: 1, dishes: 0, arModels: 0, aiImports: 0 },
-};
+import { withTenantGuard } from "../../../_lib/tenant-guard";
 
-export default async function BillingPage() {
+type Props = PageProps<"/[locale]/app/[org]/billing">;
+
+/** Abonnement de l'organisation (réservé aux owners : facturation). */
+export default async function BillingPage({ params }: Props) {
   const t = await getTranslations("dashboard.nav");
   const tBilling = await getTranslations("billing");
   return (
     <>
       <PageHeader title={t("billing")} description={tBilling("description")} />
-      <BillingOverview subscription={SAMPLE} demo />
+      <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+        <BillingLoader params={params} />
+      </Suspense>
     </>
   );
+}
+
+async function BillingLoader({ params }: Pick<Props, "params">) {
+  const { org } = await params;
+  const subscription = await withTenantGuard(() => getSubscriptionOverview(org));
+  return <BillingOverview subscription={subscription} orgSlug={org} />;
 }

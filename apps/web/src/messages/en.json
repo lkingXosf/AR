@@ -556,7 +556,8 @@
     "requestTitle": "Switch to the {plan} plan?",
     "requestBody": "During launch, plan changes are activated by our team. We'll contact you within 24 hours to confirm.",
     "requestConfirm": "Send request",
-    "requestSent": "Request sent: we'll be in touch shortly."
+    "requestSent": "Request sent: we'll be in touch shortly.",
+    "pendingRequest": "Request to switch to {plan} sent: we’ll contact you to activate it."
   },
   "admin": {
     "title": "Back office",
@@ -592,7 +593,8 @@
     "activated": "{name}: subscription activated",
     "suspended": "{name}: subscription suspended",
     "noResults": "No restaurant matches your search.",
-    "count": "{count, plural, =0 {no restaurants} =1 {1 restaurant} other {# restaurants}}"
+    "count": "{count, plural, =0 {no restaurants} =1 {1 restaurant} other {# restaurants}}",
+    "requested": "Requested: {plan}"
   },
   "emails": {
     "footer": "AR Menu · Augmented reality restaurant menus",

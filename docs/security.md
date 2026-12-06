@@ -125,6 +125,14 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 
 3. Retirer le droit : même requête avec `is_super_admin = 0`. Garder la liste des super admins la plus courte possible et la revoir régulièrement.
 
+### Facturation et webhooks de paiement
+
+- **Webhook `/api/webhooks/payments`** : aucune session. Seule la signature fait foi : HMAC-SHA256 du corps brut avec `PAYMENT_WEBHOOK_SECRET` (en-tête `x-ar-signature: t=<secondes>,v1=<hex>`, tolérance de 5 minutes contre le rejeu, comparaison en temps constant). Sans secret configuré, tout webhook est refusé (503). L’`organizationId` vient de l’événement **signé**, jamais d’une entrée non authentifiée.
+- **Idempotence** : chaque événement est inscrit dans `payment_webhook_events` (clé primaire = id de l’événement) avant d’être appliqué ; un rejeu ne réapplique rien.
+- **Écritures « plateforme »** : `features/billing/repository.ts` (section Plateforme) et `features/admin/repository.ts` écrivent l’abonnement d’une organisation **sans TenantContext**. Exception documentée : appelées uniquement par le webhook vérifié ou par une action admin qui commence par `requireSuperAdmin()`.
+- **Quotas** : `checkQuota(ctx, …)` est appelé côté serveur avant chaque création soumise à quota (plats, modèles 3D associés, imports IA) ; l’interface n’est qu’un affichage.
+- **Journal d’audit** (`audit_logs`) : changements de formule demandés (owner), décisions du back-office (auteur = super_admin) et webhooks appliqués. Les métadonnées ne contiennent ni secret ni donnée de paiement.
+
 ### Proxy
 
 `src/proxy.ts` ne vérifie que la **présence** du cookie de session pour rediriger vers la page de connexion. Ce n'est pas un contrôle d'accès : chaque page, action et route serveur appelle `requireTenant()` ou `requireSuperAdmin()`.
@@ -146,4 +154,6 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 - [ ] Toute page sous `/admin` appelle `requireAdminAccess()` ; toute query/action de `features/admin` commence par `requireSuperAdmin()`.
 - [ ] Aucun code n'écrit `is_super_admin` (seul le seed local le fait).
 - [ ] Les clés de stockage passent par `tenantStorageKey()` ou `getTenantStorage(ctx)`, jamais par une concaténation à la main.
+- [ ] Toute création soumise à un quota de formule appelle `checkQuota()` côté serveur.
+- [ ] Tout nouveau webhook vérifie une signature avant de lire le corps, et est idempotent.
 - [ ] Aucun secret ni fichier `.env` commité.

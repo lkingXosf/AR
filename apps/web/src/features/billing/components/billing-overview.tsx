@@ -19,8 +19,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { centsToAmount } from "@/lib/money";
+import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 
+import { requestPlanChange } from "../actions";
 import { getPlan, PLANS, QUOTA_KEYS, quotaLevel, type Plan, type PlanId } from "../plans";
 import type { SubscriptionOverview } from "../types";
 
@@ -32,22 +34,47 @@ const LEVEL_STYLES = {
 
 /**
  * Page « Abonnement » : formule actuelle, quotas consommés, demande de changement de formule.
- * TODO(billing) : abonnement et consommation via la query de la plateforme ; demande de
- * changement via son action (facturation manuelle pendant le lancement).
+ * Live : données de getSubscriptionOverview, demande via requestPlanChange (facturation
+ * manuelle : activée ensuite par le back-office). Démo : données d'exemple, rien n'est envoyé.
  */
 export function BillingOverview({
   subscription,
+  orgSlug,
   demo = false,
 }: {
   subscription: SubscriptionOverview;
+  /** Organisation (mode live) ; absent en démo. */
+  orgSlug?: string;
   demo?: boolean;
 }) {
   const t = useTranslations("billing");
   const tPlans = useTranslations("pricing");
   const tCommon = useTranslations("common");
   const format = useFormatter();
+  const tErrors = useTranslations("errors");
+  const router = useRouter();
   const [requested, setRequested] = useState<Plan | null>(null);
+  const [pendingPlan, setPendingPlan] = useState(subscription.requestedPlanId ?? null);
   const current = getPlan(subscription.planId);
+  const limits = subscription.limits ?? current.limits;
+
+  async function sendRequest(plan: Plan) {
+    setRequested(null);
+    if (orgSlug) {
+      const result = await requestPlanChange(orgSlug, { planId: plan.id });
+      if (!result.ok) {
+        toast.error(
+          tErrors.has(result.error as "UNKNOWN")
+            ? tErrors(result.error as "UNKNOWN")
+            : tErrors("UNKNOWN"),
+        );
+        return;
+      }
+      router.refresh();
+    }
+    setPendingPlan(plan.id);
+    toast.success(t("requestSent"));
+  }
 
   const price = (plan: Plan) =>
     format.number(centsToAmount(plan.monthlyPrice), {
@@ -84,13 +111,20 @@ export function BillingOverview({
                 {tPlans("perMonth")}
               </span>
             </p>
-            <p className="text-muted-foreground">
-              {t("renews", {
-                date: format.dateTime(new Date(subscription.currentPeriodEnd), {
-                  dateStyle: "long",
-                }),
-              })}
-            </p>
+            {subscription.currentPeriodEnd && current.monthlyPrice > 0 && (
+              <p className="text-muted-foreground">
+                {t("renews", {
+                  date: format.dateTime(new Date(subscription.currentPeriodEnd), {
+                    dateStyle: "long",
+                  }),
+                })}
+              </p>
+            )}
+            {pendingPlan && (
+              <p className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+                {t("pendingRequest", { plan: planName(pendingPlan) })}
+              </p>
+            )}
             <p className="rounded-lg bg-secondary/60 px-3 py-2 text-xs text-muted-foreground">
               {t("manualBilling")}
             </p>
@@ -104,7 +138,7 @@ export function BillingOverview({
           <CardContent className="grid gap-5 sm:grid-cols-2">
             {QUOTA_KEYS.map((key) => {
               const used = subscription.usage[key];
-              const limit = current.limits[key];
+              const limit = limits[key];
               const level = quotaLevel(used, limit);
               const ratio = limit === null ? 0 : Math.min(used / limit, 1);
               return (
@@ -215,9 +249,7 @@ export function BillingOverview({
             <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                // TODO(billing) : action de demande de changement de formule (plateforme).
-                toast.success(t("requestSent"));
-                setRequested(null);
+                if (requested) void sendRequest(requested);
               }}
             >
               {t("requestConfirm")}

@@ -6,7 +6,7 @@ import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AdminConsole, getPlatformStats, requireAdminAccess } from "@/features/admin";
+import { AdminConsole, getAdminConsoleData, requireAdminAccess } from "@/features/admin";
 import { Link } from "@/i18n/navigation";
 
 /** Back-office de la plateforme : réservé aux super_admin (layout + garde de la page). */
@@ -38,20 +38,6 @@ async function AdminContent({ params }: Pick<PageProps<"/[locale]/admin">, "para
   const { locale } = await params;
   // Garde de la page elle-même (le layout ne suffit pas, voir features/admin/access.ts).
   await requireAdminAccess(locale);
-  const stats = await getPlatformStats();
-  return (
-    <AdminConsole
-      stats={{
-        organizations: stats.organizations,
-        restaurants: stats.restaurants,
-        users: stats.users,
-        // Abonnements et revenus : disponibles avec le module billing (tables plans / subscriptions).
-        activeSubscriptions: null,
-        mrr: null,
-        currency: "MAD",
-      }}
-      // TODO(admin) : liste des restaurants via la query du back-office (actions d'administration).
-      initialRows={[]}
-    />
-  );
+  const { stats, rows } = await getAdminConsoleData();
+  return <AdminConsole stats={stats} initialRows={rows} />;
 }

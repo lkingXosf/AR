@@ -7,7 +7,9 @@
 import { after } from "next/server";
 import { z } from "zod";
 
+import { checkQuota, consumeAiImport } from "@/features/billing";
 import { isAiConfigured } from "@/lib/ai";
+import { consumeRateLimit } from "@/lib/rate-limit";
 import {
   appErrorCode,
   fail,
@@ -28,8 +30,16 @@ import { confirmImportSchema } from "./schemas";
 import { isFetchableUrl } from "./sources/network";
 import { IMPORT_SOURCES, type MenuImportJob } from "./types";
 
+/** 5 imports par heure et par organisation (coût de l'IA), en plus du quota mensuel. */
+const IMPORT_RATE_LIMIT = { max: 5, windowMs: 60 * 60_000 };
+
 export type StartImportError =
-  CommonActionError | "AI_UNAVAILABLE" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "URL_BLOCKED";
+  | CommonActionError
+  | "AI_UNAVAILABLE"
+  | "QUOTA_EXCEEDED"
+  | "FILE_TOO_LARGE"
+  | "UNSUPPORTED_FILE"
+  | "URL_BLOCKED";
 
 async function guarded<T, E extends string>(
   run: () => Promise<ActionResult<T, E>>,
@@ -76,6 +86,11 @@ export async function startMenuImport(
 
     await getImportRestaurant(ctx, restaurantId); // 404 si le restaurant n'est pas à l'organisation
     if (!isAiConfigured()) return fail("AI_UNAVAILABLE");
+    // Quota mensuel d'imports IA (vérifié avant tout envoi à Claude).
+    if (!(await checkQuota(ctx, "aiImports")).allowed) return fail("QUOTA_EXCEEDED");
+    if (!consumeRateLimit(`menu-import:${ctx.organizationId}`, IMPORT_RATE_LIMIT)) {
+      return fail("RATE_LIMITED");
+    }
 
     const importId = crypto.randomUUID();
     let sourceUrl: string | null = null;
@@ -117,7 +132,7 @@ export async function startMenuImport(
     }
 
     await insertImport(ctx, { id: importId, restaurantId, source, sourceUrl, fileKeys, translate });
-    // TODO(billing) : consommer le quota « imports IA » du mois (checkQuota) avant l'analyse.
+    await consumeAiImport(ctx);
     after(() => runImport(ctx, importId));
     return ok(toImportJob(await getImport(ctx, importId)));
   });
@@ -137,7 +152,12 @@ const NEW_MENU_NAME: LocalizedText = {
 export async function confirmMenuImport(
   orgSlug: string,
   input: unknown,
-): Promise<ActionResult<{ dishCount: number; menuId: string }, CommonActionError | "NOT_READY">> {
+): Promise<
+  ActionResult<
+    { dishCount: number; menuId: string },
+    CommonActionError | "NOT_READY" | "QUOTA_EXCEEDED"
+  >
+> {
   return guarded(async () => {
     const ctx = await requireTenant(orgSlug, "manager");
     const parsed = confirmImportSchema.safeParse(input);
@@ -146,6 +166,8 @@ export async function confirmMenuImport(
 
     const job = await getImport(ctx, importId);
     if (job.status !== "needs_review") return fail("NOT_READY");
+    const adding = menu.categories.reduce((sum, category) => sum + category.dishes.length, 0);
+    if (!(await checkQuota(ctx, "dishes", adding)).allowed) return fail("QUOTA_EXCEEDED");
 
     const language = menu.language;
     const result = await importIntoMenu(ctx, {

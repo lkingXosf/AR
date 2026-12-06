@@ -26,10 +26,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PLAN_IDS, type PlanId, type SubscriptionStatus } from "@/features/billing";
-import { Link } from "@/i18n/navigation";
+import type { SubscriptionStatus } from "@/features/billing";
+import { PLAN_IDS, type PlanId } from "@/lib/billing/plans";
+import { Link, useRouter } from "@/i18n/navigation";
 import { centsToAmount } from "@/lib/money";
 
+import { setOrganizationPlan, setSubscriptionStatus } from "../actions";
 import type { AdminConsoleStats as AdminStats, AdminRestaurantRow } from "../console-types";
 
 const STATUSES: SubscriptionStatus[] = ["active", "trialing", "past_due", "canceled"];
@@ -48,7 +50,9 @@ const STATUS_VARIANT: Record<
 /**
  * Back-office super_admin : chiffres de la plateforme, liste des restaurants, changement de
  * formule et activation / suspension manuelle des abonnements.
- * TODO(admin) : brancher sur les queries et actions de la plateforme (requireSuperAdmin()).
+ * Live : données de getAdminConsoleData, actions setOrganizationPlan / setSubscriptionStatus
+ * (requireSuperAdmin + journal d'audit). Formule et statut sont ceux de l'ORGANISATION : un
+ * changement s'applique à tous ses restaurants. Démo : changements locaux uniquement.
  */
 export function AdminConsole({
   stats,
@@ -62,7 +66,9 @@ export function AdminConsole({
   const t = useTranslations("admin");
   const tBilling = useTranslations("billing");
   const tPlans = useTranslations("pricing");
+  const tErrors = useTranslations("errors");
   const format = useFormatter();
+  const router = useRouter();
   const [rows, setRows] = useState(initialRows);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string>(ALL);
@@ -79,10 +85,41 @@ export function AdminConsole({
 
   const planName = (id: PlanId) => tPlans(`plans.${id}.name`);
 
-  function update(row: AdminRestaurantRow, patch: Partial<AdminRestaurantRow>, message: string) {
+  async function update(
+    row: AdminRestaurantRow,
+    patch: Partial<Pick<AdminRestaurantRow, "planId" | "status">>,
+    message: string,
+  ) {
+    const snapshot = rows;
     setRows((current) =>
-      current.map((item) => (item.id === row.id ? { ...item, ...patch } : item)),
+      current.map((item) =>
+        item.organizationId === row.organizationId
+          ? {
+              ...item,
+              ...patch,
+              ...(patch.planId && { requestedPlanId: null, status: "active" as const }),
+            }
+          : item,
+      ),
     );
+    if (!demo) {
+      const result = patch.planId
+        ? await setOrganizationPlan({ organizationId: row.organizationId, planId: patch.planId })
+        : await setSubscriptionStatus({
+            organizationId: row.organizationId,
+            status: patch.status === "active" ? "active" : "canceled",
+          });
+      if (!result.ok) {
+        setRows(snapshot);
+        toast.error(
+          tErrors.has(result.error as "UNKNOWN")
+            ? tErrors(result.error as "UNKNOWN")
+            : tErrors("UNKNOWN"),
+        );
+        return;
+      }
+      router.refresh();
+    }
     toast.success(message);
   }
 
@@ -208,6 +245,11 @@ export function AdminConsole({
                           ))}
                         </SelectContent>
                       </Select>
+                      {row.requestedPlanId && (
+                        <p className="mt-1 text-xs text-primary">
+                          {t("requested", { plan: planName(row.requestedPlanId) })}
+                        </p>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Badge variant={STATUS_VARIANT[row.status]}>

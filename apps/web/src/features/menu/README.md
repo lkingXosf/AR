@@ -39,6 +39,8 @@ Elles lèvent `UnauthenticatedError` (401), `ForbiddenError` (403, pas membre) o
 
 **Codes d'erreur** : `INVALID_INPUT` (avec `fieldErrors`), `UNAUTHENTICATED`, `FORBIDDEN` (pas membre ou rôle insuffisant), `NOT_FOUND` (ressource absente ou d'une autre organisation), `INVALID_ORDER` (réordonnancement).
 
+`createDish` renvoie aussi `QUOTA_EXCEEDED` quand la formule de l’organisation ne permet plus d’ajouter de plat (`checkQuota`, features/billing).
+
 ## Sécurité
 
 - Ordre imposé : `requireTenant(orgSlug, rôle)` → Zod → repository.

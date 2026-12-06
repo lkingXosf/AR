@@ -16,6 +16,7 @@ import type { z } from "zod";
 
 import { fail, ok, type ActionResult } from "@/lib/actions";
 import type { Role, TenantContext } from "@/lib/db/tenant";
+import { checkQuota } from "@/features/billing";
 import { tenantAction } from "@/lib/tenant-action";
 
 import * as repository from "./repository";
@@ -118,9 +119,12 @@ export async function reorderCategories(orgSlug: string, input: unknown): Promis
 // --- Plats ---------------------------------------------------------------------------
 
 export async function createDish(orgSlug: string, input: unknown): Promise<CreateResult> {
-  return handle(orgSlug, "manager", createDishSchema, input, async (ctx, data) => ({
-    id: await repository.createDish(ctx, data),
-  })) as Promise<CreateResult>;
+  return tenantAction(orgSlug, "manager", createDishSchema, input, async (ctx, data) => {
+    // Quota de la formule (plats) : vérifié avant la création.
+    const quota = await checkQuota(ctx, "dishes");
+    if (!quota.allowed) return fail("QUOTA_EXCEEDED");
+    return ok({ id: await repository.createDish(ctx, data) });
+  }) as Promise<CreateResult>;
 }
 
 export async function updateDish(orgSlug: string, input: unknown): Promise<MutationResult> {

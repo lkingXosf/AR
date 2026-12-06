@@ -85,6 +85,10 @@ const nextConfig: NextConfig = {
   experimental: {
     // forbidden() (page 403 du back-office, voir app/[locale]/forbidden.tsx).
     authInterrupts: true,
+    // Photos de plats envoyées par server action (uploadDishImage) : 5 Mo max par fichier
+    // (DISH_IMAGE_MAX_BYTES), + marge pour l'enveloppe multipart. Next refuse tout corps plus
+    // gros AVANT de le lire en mémoire (défaut : 1 Mo).
+    serverActions: { bodySizeLimit: "6mb" },
     // Hébergement contraint : un seul processus, pas de workers ni de compilations parallèles.
     ...(lowResources && {
       cpus: 1,

@@ -62,6 +62,10 @@ jobs:
 
       - run: pnpm lint
 
+      # Scripts shell (ex. scripts/migrate-prod.sh) : shellcheck est préinstallé sur ubuntu-latest.
+      - name: Shellcheck
+        run: shellcheck --version && shellcheck scripts/*.sh
+
       - run: pnpm typecheck
 
       - run: pnpm test

@@ -115,3 +115,16 @@ export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 export type CreateDishInput = z.infer<typeof createDishSchema>;
 export type UpdateDishInput = z.infer<typeof updateDishSchema>;
+
+// --- Photos des plats ------------------------------------------------------------------
+
+/**
+ * Envoi d'une photo (FormData { dishId, file }). Seule la présence d'un fichier est vérifiée
+ * ici : taille et type RÉEL (octets) sont contrôlés par dish-image.ts.
+ */
+export const uploadDishImageSchema = z.object({
+  dishId: menuEntityIdSchema,
+  file: z.instanceof(File),
+});
+
+export const removeDishImageSchema = z.object({ dishId: menuEntityIdSchema });

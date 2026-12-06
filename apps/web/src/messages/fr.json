@@ -32,7 +32,10 @@
     "NOT_IMPLEMENTED": "Cette fonctionnalité arrive bientôt.",
     "RATE_LIMITED": "Trop de tentatives. Réessayez dans un instant.",
     "QUOTA_EXCEEDED": "Limite de votre abonnement atteinte.",
-    "UNKNOWN": "Une erreur est survenue. Réessayez."
+    "UNKNOWN": "Une erreur est survenue. Réessayez.",
+    "INVALID_ORDER": "L'ordre a changé entre-temps. Rechargez la page et réessayez.",
+    "FILE_TOO_LARGE": "Le fichier est trop volumineux.",
+    "UNSUPPORTED_FILE": "Ce fichier n'est pas pris en charge."
   },
   "nav": {
     "features": "Fonctionnalités",
@@ -327,7 +330,14 @@
     "has3d": "3D",
     "saved": "Enregistré",
     "deleted": "Supprimé",
-    "reordered": "Ordre mis à jour"
+    "reordered": "Ordre mis à jour",
+    "newMenu": "Nouveau menu",
+    "menuName": "Nom du menu",
+    "menuNamePlaceholder": "Ex. Carte du midi",
+    "menuNameHint": "Vous pourrez ajouter les traductions ensuite.",
+    "menuInactive": "Menu masqué sur le menu public",
+    "firstMenuTitle": "Créez votre premier menu",
+    "firstMenuBody": "Un restaurant peut avoir plusieurs menus (midi, soir, boissons…). Chacun contient ses catégories et ses plats."
   },
   "demo": {
     "badge": "Démo",
@@ -343,7 +353,8 @@
     "poweredBy": "Menu propulsé par AR Menu",
     "notFoundTitle": "Menu introuvable",
     "notFoundBody": "Ce menu n'existe pas ou n'est pas encore publié. Vérifiez le QR code.",
-    "translationMissing": "Ce plat n'est pas encore traduit dans votre langue."
+    "translationMissing": "Ce plat n'est pas encore traduit dans votre langue.",
+    "menus": "Menus"
   },
   "arViewer": {
     "viewOnTable": "Voir sur ma table",
@@ -365,7 +376,7 @@
     "add": "Ajouter",
     "tableLabel": "Table {label}",
     "remove": "Retirer",
-    "downloadPng": "PNG",
+    "downloadPng": "QR seul (PNG)",
     "downloadPdf": "Télécharger le PDF à imprimer",
     "generating": "Génération…",
     "noTables": "Aucune table pour l'instant : ajoutez vos tables pour générer leurs QR codes.",
@@ -374,7 +385,17 @@
     "copyLink": "Copier le lien",
     "copied": "Lien copié",
     "rangeInvalid": "Plage de tables invalide (1 à 500).",
-    "notPublished": "Ce restaurant n'est pas encore publié : les QR codes mèneront à une page « menu introuvable » tant qu'il n'est pas publié."
+    "notPublished": "Ce restaurant n'est pas encore publié : les QR codes mèneront à une page « menu introuvable » tant qu'il n'est pas publié.",
+    "actions": "Actions",
+    "downloadCard": "Carte imprimable (PNG)",
+    "downloadSvg": "QR seul (SVG, impression)",
+    "deactivate": "Désactiver",
+    "activate": "Réactiver",
+    "inactive": "Désactivé",
+    "createGeneral": "Créer le QR code général",
+    "deleteTitle": "Supprimer « {label} » ?",
+    "deleteBody": "Suppression définitive : les QR déjà imprimés mèneront toujours au menu, mais ne seront plus comptés. Préférez « Désactiver » pour garder l’historique.",
+    "cancel": "Annuler"
   },
   "models": {
     "description": "Importez les modèles 3D (.glb) de vos plats et associez-les au menu pour la réalité augmentée.",
@@ -527,7 +548,8 @@
       "organizations": "Organisations",
       "restaurants": "Restaurants",
       "activeSubscriptions": "Abonnements payants actifs",
-      "mrr": "Revenu mensuel récurrent"
+      "mrr": "Revenu mensuel récurrent",
+      "users": "{count, plural, =1 {1 utilisateur} other {# utilisateurs}}"
     },
     "restaurants": "Restaurants",
     "search": "Rechercher un restaurant ou une organisation",

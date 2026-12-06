@@ -30,13 +30,23 @@ import { localize } from "@/lib/localized-text";
 import { centsToAmount } from "@/lib/money";
 import { cn } from "@/lib/utils/cn";
 
-import type { Category, Dish, MenuActionResult, MenuApi, RestaurantMenu } from "../types";
+import type {
+  EditorCategory as Category,
+  EditorDish as Dish,
+  EditorMenu,
+  MenuActionResult,
+  MenuApi,
+} from "../editor-types";
 
 import { CategoryDialog, type CategoryFormValues } from "./category-dialog";
 import { ConfirmDelete } from "./confirm-delete";
 import { DishDialog, type DishFormValues } from "./dish-dialog";
-import { DishThumb } from "./dish-thumb";
+import { DishThumb } from "@/components/ui/dish-thumb";
 import { createMockMenuApi } from "./mock-menu-api";
+import { createServerMenuApi } from "./server-menu-api";
+
+/** Source des données : démo (sans base) ou menu réel (server actions de la plateforme). */
+export type MenuEditorSource = { kind: "demo" } | { kind: "live"; orgSlug: string; menuId: string };
 
 type DishDialogState = { open: boolean; categoryId?: string; dish?: Dish };
 type CategoryDialogState = { open: boolean; category?: Category };
@@ -53,19 +63,26 @@ const byPosition = <T extends { position: number }>(items: T[]) =>
  */
 export function MenuEditor({
   initialMenu,
-  demo = false,
+  source,
 }: {
-  initialMenu: RestaurantMenu;
-  /** Données fictives : affiche un bandeau d'information. */
-  demo?: boolean;
+  initialMenu: EditorMenu;
+  source: MenuEditorSource;
 }) {
   const t = useTranslations("menuEditor");
   const tErrors = useTranslations("errors");
   const uiLocale = useLocale();
   const { restaurant } = initialMenu;
 
-  // TODO(menu) : remplacer par l'API branchée sur les server actions de la plateforme.
-  const api: MenuApi = useMemo(() => createMockMenuApi(), []);
+  const demo = source.kind === "demo";
+  const orgSlug = source.kind === "live" ? source.orgSlug : null;
+  const menuId = source.kind === "live" ? source.menuId : null;
+  const api: MenuApi = useMemo(
+    () =>
+      orgSlug && menuId
+        ? createServerMenuApi({ orgSlug, restaurantId: restaurant.id, menuId })
+        : createMockMenuApi(),
+    [orgSlug, menuId, restaurant.id],
+  );
 
   const [categories, setCategories] = useState<Category[]>(() =>
     byPosition(initialMenu.categories).map((category) => ({
@@ -118,11 +135,11 @@ export function MenuEditor({
     if (editing) {
       return mutate(
         mapCategory(editing.id, (category) => ({ ...category, ...values })),
-        () => api.updateCategory({ categoryId: editing.id, ...values }),
+        () => api.updateCategory(editing.id, values),
         t("saved"),
       );
     }
-    const result = await api.createCategory({ restaurantId: restaurant.id, ...values });
+    const result = await api.createCategory(values);
     if (!result.ok) {
       toast.error(errorMessage(result.error));
       return false;
@@ -139,7 +156,7 @@ export function MenuEditor({
           ...current.find((category) => category.id === id)!,
           position,
         })),
-      () => api.reorderCategories({ restaurantId: restaurant.id, categoryIds: ids }),
+      () => api.reorderCategories(ids),
     );
   }
 
@@ -152,16 +169,21 @@ export function MenuEditor({
       return mutate(
         mapDish(editing.id, (dish) => ({ ...dish, ...fields, photoUrl: photo.url })),
         () =>
-          api.updateDish({
-            dishId: editing.id,
-            ...fields,
-            ...(photo.key !== null || photo.url === null ? { photoKey: photo.key } : {}),
-          }),
+          api.updateDish(
+            editing.id,
+            fields,
+            // Nouvelle photo envoyée, photo retirée, ou inchangée (undefined).
+            photo.key !== null
+              ? { key: photo.key }
+              : photo.url === null && editing.photoUrl !== null
+                ? { key: null }
+                : undefined,
+          ),
         t("saved"),
       );
     }
     const categoryId = dishDialog.categoryId!;
-    const result = await api.createDish({ categoryId, ...fields, photoKey: photo.key });
+    const result = await api.createDish(categoryId, fields, { key: photo.key });
     if (!result.ok) {
       toast.error(errorMessage(result.error));
       return false;
@@ -171,7 +193,11 @@ export function MenuEditor({
         ...category,
         dishes: [
           ...category.dishes,
-          { ...result.data, photoUrl: photo.url, position: category.dishes.length },
+          {
+            ...result.data,
+            photoUrl: result.data.photoUrl ?? photo.url,
+            position: category.dishes.length,
+          },
         ],
       })),
     );
@@ -188,7 +214,7 @@ export function MenuEditor({
           position,
         })),
       })),
-      () => api.reorderDishes({ categoryId, dishIds: ids }),
+      () => api.reorderDishes(categoryId, ids),
     );
   }
 
@@ -341,6 +367,7 @@ export function MenuEditor({
         category={categoryDialog.category}
         locales={restaurant.enabledLocales}
         defaultLocale={restaurant.defaultLocale}
+        showVisibility={api.capabilities.categoryVisibility}
         onSubmit={saveCategory}
       />
       <DishDialog
@@ -350,6 +377,7 @@ export function MenuEditor({
         locales={restaurant.enabledLocales}
         defaultLocale={restaurant.defaultLocale}
         currency={restaurant.currency}
+        showTags={api.capabilities.tags}
         onSubmit={saveDish}
         onUploadPhoto={uploadPhoto}
       />

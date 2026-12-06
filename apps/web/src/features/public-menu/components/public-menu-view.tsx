@@ -2,7 +2,7 @@
 
 import { BoxIcon, FlameIcon, LeafIcon, SparklesIcon, StarIcon, WheatOffIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { LogoMark } from "@/components/layout/logo";
@@ -10,14 +10,16 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { ArViewer } from "@/features/ar-viewer";
-import { DishThumb, type DishTag } from "@/features/menu";
+import { DishThumb } from "@/components/ui/dish-thumb";
+import type { DishTag } from "@/features/menu";
+import { isLocale, type Locale } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
-import { localize } from "@/lib/localized-text";
+import { localize, type LocalizedText } from "@/lib/localized-text";
 import { centsToAmount } from "@/lib/money";
 import { cn } from "@/lib/utils/cn";
 
 import { track } from "../track";
-import type { PublicDish, PublicMenu } from "../types";
+import type { PublicMenuViewData, PublicMenuViewDish as PublicDish } from "../view-types";
 
 const TAG_ICONS: Partial<Record<DishTag, ReactNode>> = {
   signature: <StarIcon />,
@@ -32,15 +34,20 @@ const TAG_ICONS: Partial<Record<DishTag, ReactNode>> = {
  * Menu public mobile-first (/[locale]/m/[slug]) : barre de catégories collante qui suit le
  * défilement, cartes des plats, fiche plat en tiroir avec photo ou viewer 3D / AR.
  */
-export function PublicMenuView({ menu }: { menu: PublicMenu }) {
+export function PublicMenuView({ menu }: { menu: PublicMenuViewData }) {
   const t = useTranslations("publicMenu");
-  const locale = useLocale();
-  const { restaurant, categories } = menu;
+  const locale = useLocale() as Locale;
+  const { restaurant } = menu;
+  // Plusieurs menus (ex. midi / soir) : onglets ; un seul : pas d'onglets.
+  const [menuIndex, setMenuIndex] = useState(0);
+  const categories = useMemo(() => menu.menus[menuIndex]?.categories ?? [], [menu, menuIndex]);
+  const fallback = isLocale(restaurant.defaultLocale) ? restaurant.defaultLocale : undefined;
+  const available = restaurant.enabledLocales.filter(isLocale);
   const [selected, setSelected] = useState<PublicDish | null>(null);
   const [activeCategory, setActiveCategory] = useState(categories[0]?.id);
   const navRef = useRef<HTMLDivElement>(null);
 
-  const text = (value: PublicDish["name"]) => localize(value, locale, restaurant.defaultLocale);
+  const text = (value: LocalizedText | null) => localize(value, locale, fallback);
 
   useEffect(() => {
     track({ type: "menu_view", slug: restaurant.slug, locale });
@@ -80,10 +87,36 @@ export function PublicMenuView({ menu }: { menu: PublicMenu }) {
         <div className="flex items-center justify-between gap-2">
           <h1 className="font-display text-3xl font-semibold tracking-tight">{restaurant.name}</h1>
           <div className="flex items-center">
-            <LocaleSwitcher compact available={restaurant.enabledLocales} />
+            <LocaleSwitcher compact available={available.length > 0 ? available : undefined} />
             <ThemeToggle />
           </div>
         </div>
+        {menu.menus.length > 1 && (
+          <div
+            role="tablist"
+            aria-label={t("menus")}
+            className="mt-4 flex gap-1 rounded-full bg-muted p-1"
+          >
+            {menu.menus.map((section, index) => (
+              <button
+                key={section.id}
+                type="button"
+                role="tab"
+                aria-selected={index === menuIndex}
+                onClick={() => {
+                  setMenuIndex(index);
+                  window.scrollTo({ top: 0 });
+                }}
+                className={cn(
+                  "flex-1 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+                  index === menuIndex ? "bg-background shadow-sm" : "text-muted-foreground",
+                )}
+              >
+                {text(section.name)}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       {categories.length > 0 && (
@@ -219,7 +252,7 @@ function DishCard({
       <div className="relative">
         <DishThumb
           name={name}
-          photoUrl={dish.photoUrl}
+          photoUrl={dish.imageUrl}
           className={cn("size-24", !dish.isAvailable && "grayscale")}
         />
         {dish.model && (
@@ -236,7 +269,7 @@ function DishCard({
         )}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <span className="font-semibold text-primary">
-            <Price cents={dish.price} currency={currency} />
+            <Price cents={dish.priceCents} currency={currency} />
           </span>
           {!dish.isAvailable && (
             <Badge variant="outline" className="text-muted-foreground">
@@ -258,14 +291,14 @@ function DishSheet({
 }: {
   dish: PublicDish | null;
   currency: string;
-  text: (value: PublicDish["name"]) => string;
+  text: (value: LocalizedText | null) => string;
   onClose: () => void;
   onArOpen: (dish: PublicDish) => void;
 }) {
   const t = useTranslations("publicMenu");
   const locale = useLocale();
   const name = dish ? text(dish.name) : "";
-  const translated = dish ? Boolean(dish.name[locale as keyof typeof dish.name]) : true;
+  const translated = dish ? Boolean(dish.name[locale as Locale]) : true;
 
   return (
     <Sheet open={dish !== null} onOpenChange={(open) => !open && onClose()}>
@@ -280,7 +313,7 @@ function DishSheet({
               <ArViewer
                 src={dish.model.glbUrl}
                 iosSrc={dish.model.usdzUrl}
-                poster={dish.model.posterUrl ?? dish.photoUrl}
+                poster={dish.model.posterUrl ?? dish.imageUrl}
                 realWidthCm={dish.model.realWidthCm}
                 name={name}
                 onArOpen={() => onArOpen(dish)}
@@ -288,7 +321,7 @@ function DishSheet({
             ) : (
               <DishThumb
                 name={name}
-                photoUrl={dish.photoUrl}
+                photoUrl={dish.imageUrl}
                 className="aspect-[4/3] w-full text-6xl"
               />
             )}
@@ -296,7 +329,7 @@ function DishSheet({
               <div className="flex items-start justify-between gap-4">
                 <SheetTitle className="font-display text-2xl font-semibold">{name}</SheetTitle>
                 <span className="shrink-0 text-lg font-semibold text-primary">
-                  <Price cents={dish.price} currency={currency} />
+                  <Price cents={dish.priceCents} currency={currency} />
                 </span>
               </div>
               <SheetDescription className="text-base leading-relaxed">
@@ -306,7 +339,7 @@ function DishSheet({
                 <p className="text-xs text-muted-foreground italic">{t("translationMissing")}</p>
               )}
             </div>
-            <TagList tags={dish.tags} />
+            <TagList tags={dish.tags ?? []} />
             {!dish.isAvailable && (
               <Badge variant="outline" className="text-muted-foreground">
                 {t("unavailable")}

@@ -10,7 +10,7 @@ export default async function DemoMenuPage() {
   return (
     <>
       <PageHeader title={t("menu")} description={tEditor("description")} />
-      <MenuEditor demo initialMenu={DEMO_MENU} />
+      <MenuEditor initialMenu={DEMO_MENU} source={{ kind: "demo" }} />
     </>
   );
 }

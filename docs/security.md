@@ -70,6 +70,7 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 - Les insertions renseignent `organizationId: ctx.organizationId`.
 - Une ressource d'une autre organisation est traitée comme **introuvable** (404), pour ne pas révéler son existence.
 - `assertSameTenant(row, ctx)` vérifie en plus toute ligne obtenue par un autre chemin (jointure, lecture indirecte).
+- **Tables hiérarchiques** (menus → catégories → plats) : l'enfant référence son parent par une clé étrangère **composite** `(parent_id, organization_id) → parent(id, organization_id)`. MySQL refuse alors tout rattachement à un parent d'une autre organisation. C'est un filet de sécurité : le repository doit quand même lire le parent avec `tenantWhere()` avant d'écrire, et répondre 404 s'il est introuvable. Toute nouvelle table enfant (ex. `dish_models`) suit le même modèle.
 
 ### 4. Tests d'isolation obligatoires
 
@@ -80,13 +81,42 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 
 - `features/public-menu/repository.ts` est la **seule** exception à la règle du `TenantContext` : le menu est consulté sans compte (QR code).
 - Il est limité à de la **lecture seule**, par **slug**, sur les restaurants **publiés**, et ne sélectionne que des **champs publics explicitement listés** (jamais `organization_id`, jamais de `select()` complet).
+- Les objets renvoyés (`PublicMenu`, `features/public-menu/types.ts`) sont **construits champ par champ** : jamais d'`organization_id`, de dates, de `position`, d'`is_published` / `is_active`, ni de clé de stockage. Les clés exactes sont vérifiées par `tests/public-menu.test.ts`.
+- Seuls les menus **actifs** sont lus. Les plats épuisés sont renvoyés avec `isAvailable: false` (décision produit : affichés « épuisé »).
+- Jointures par clé **et** par organisation (menu → restaurant, catégorie → menu, plat → catégorie), en plus des clés étrangères composites du schéma : deux organisations ne se mélangent jamais.
+- **Photos** : servies par `/api/public-menu/[slug]/dishes/[dishId]/image`, sans `organization_id` dans l'URL. La clé de stockage est relue côté serveur et doit être sous `{organizationId}/{restaurantId}/public/...` de ce restaurant ; seuls les types `image/*` sont servis.
 - Toute nouvelle exception doit être documentée ici et validée en relecture.
 
 ### Fichiers
 
-- Les clés de stockage sont toujours `{organizationId}/{restaurantId}/...`, construites par `tenantStorageKey(ctx, ...)`.
-- Les fichiers ne sont jamais servis directement : `/api/files/...` vérifie l'accès (organisation propriétaire ou menu publié) avant de répondre.
-- Le dossier du pilote local est hors du dossier de l'app et hors de `public/`.
+- Les clés de stockage sont toujours `{organizationId}/{restaurantId}/{visibilité}/...`, construites par `tenantStorageKey(ctx, ...)`. Le code métier passe par `getTenantStorage(ctx)`, qui préfixe chaque clé par l'`organizationId` du contexte : une clé visant une autre organisation est rangée sous la sienne et ne peut jamais l'atteindre.
+- **Path traversal** : toute clé est refusée si elle contient un octet nul, un antislash, un `%` (segment encodé comme `%2e%2e`), un segment vide, `.`, `..` ou commençant par un point, ou si elle est absolue (`/...`, `C:...`). Le pilote local vérifie en plus, après `path.resolve`, que le chemin reste sous la racine de stockage.
+- Les fichiers ne sont jamais servis directement : `/api/files/...` lit via le pilote et vérifie l'accès avant de répondre :
+  - `{org}/{restaurant}/public/...` d'un restaurant **publié** : accès public (photos, modèles 3D du menu), `Cache-Control: public, max-age=300` ;
+  - tout le reste (dont les imports de menus) : `requireTenant()` sur l'organisation propriétaire, `Cache-Control: private, no-store` ;
+  - sans session : 401 ; autre organisation, restaurant incohérent avec la clé ou fichier absent : 404 (existence non révélée) ; clé invalide : 400.
+- Réponses : `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, `Content-Type` tiré d'une liste fermée d'extensions. Tout autre type (dont SVG et HTML, qui peuvent exécuter du script) est servi en `application/octet-stream` et en téléchargement.
+- **Dossier du pilote local** : hors du dossier de l'app et hors de `public/`. En production, `STORAGE_LOCAL_PATH` est obligatoire et absolu, et ne peut pas être sous la racine du repo ni sous `hbuilds/` (dossiers remplacés à chaque déploiement) : sinon le serveur refuse de démarrer (`src/instrumentation.ts`). Dossiers créés en `0o750`, fichiers en `0o640`, écriture atomique (fichier temporaire puis `rename`).
+
+### Back-office (super admin)
+
+- L'accès à `/[locale]/admin` repose sur `user.is_super_admin`, **relu en base** à chaque requête par `requireSuperAdmin()` (`src/lib/db/tenant.ts`).
+- **Pages** : le layout `(admin)/admin/layout.tsx` (`AdminGate`) **et** chaque page appellent `requireAdminAccess(locale)` (`src/features/admin/access.ts`) : un layout ne protège pas seul ses pages, qui s'affichent en parallèle. Sans session : redirection vers `/[locale]/login?next=…` ; session sans droit : `forbidden()`, page 403 `app/[locale]/forbidden.tsx` (`experimental.authInterrupts`).
+  - Avec Cache Components, la session est lue sous `<Suspense>` : le shell est envoyé avant la vérification, donc le statut HTTP reste 200 et la page 403 est streamée (avec `noindex`). Aucun contenu admin n'est rendu.
+- **Queries et actions** de `features/admin` : chacune commence par `await requireSuperAdmin()`, même si la page l'a déjà vérifié (une server action est appelable directement par POST). Le repository admin lit toutes les organisations : il n'est jamais exporté hors du module.
+- **Personne ne devient super admin par l'app** : le champ est déclaré `input: false` dans Better Auth (refusé à `sign-up` et `update-user`), et aucune action ni route ne l'écrit. `tests/super-admin-escalation.test.ts` le vérifie par l'API HTTP de Better Auth et par une analyse du code (seul `scripts/seed.ts`, local uniquement, écrit le champ).
+
+**Créer un super admin en production** : uniquement par une requête SQL manuelle, jamais via l'app.
+
+1. Le compte s'inscrit normalement (email vérifié de préférence).
+2. Depuis le terminal SSH Hostinger (identifiants dans `~/.my.cnf`) :
+
+   ```sh
+   mysql u134372215_armenu -e "UPDATE user SET is_super_admin = 1 WHERE email = 'personne@exemple.com';"
+   mysql u134372215_armenu -e "SELECT email, is_super_admin FROM user WHERE is_super_admin = 1;"
+   ```
+
+3. Retirer le droit : même requête avec `is_super_admin = 0`. Garder la liste des super admins la plus courte possible et la revoir régulièrement.
 
 ### Proxy
 
@@ -106,5 +136,7 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 - [ ] Un test d'isolation A/B couvre chaque nouvelle fonction de repository, et il passe en CI.
 - [ ] Les erreurs ne révèlent pas l'existence de ressources d'une autre organisation (404 plutôt que 403 sur un id).
 - [ ] Pas de nouvelle lecture publique hors de `public-menu`, ou exception documentée ici.
-- [ ] Les clés de stockage passent par `tenantStorageKey()`.
+- [ ] Toute page sous `/admin` appelle `requireAdminAccess()` ; toute query/action de `features/admin` commence par `requireSuperAdmin()`.
+- [ ] Aucun code n'écrit `is_super_admin` (seul le seed local le fait).
+- [ ] Les clés de stockage passent par `tenantStorageKey()` ou `getTenantStorage(ctx)`, jamais par une concaténation à la main.
 - [ ] Aucun secret ni fichier `.env` commité.

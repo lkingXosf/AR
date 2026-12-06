@@ -1,16 +1,16 @@
 import { defaultLocale as appDefaultLocale, isLocale } from "@/i18n/config";
 
-import type { MenuRestaurant } from "./types";
+import type { EditorRestaurant } from "./editor-types";
 
 /** Restaurant lu en base (features/restaurants) -> forme attendue par le module menu. */
-export function toMenuRestaurant(row: {
+export function toEditorRestaurant(row: {
   id: string;
   name: string;
   slug: string;
   currency: string;
   defaultLocale: string;
   enabledLocales: string[];
-}): MenuRestaurant {
+}): EditorRestaurant {
   const enabledLocales = row.enabledLocales.filter(isLocale);
   const defaultLocale = isLocale(row.defaultLocale) ? row.defaultLocale : appDefaultLocale;
   return {

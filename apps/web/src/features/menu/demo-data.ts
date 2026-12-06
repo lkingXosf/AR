@@ -1,4 +1,4 @@
-import type { RestaurantMenu } from "./types";
+import type { EditorMenu } from "./editor-types";
 
 /**
  * Restaurant de DÉMONSTRATION (15 plats, FR / AR / EN), sans base de données.
@@ -12,7 +12,7 @@ export const DEMO_RESTAURANT_SLUG = "demo";
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, "0")}`;
 
-export const DEMO_MENU: RestaurantMenu = {
+export const DEMO_MENU: EditorMenu = {
   restaurant: {
     id: uuid(1),
     name: "Dar Demo",

@@ -20,8 +20,7 @@ import { requireLocale } from "@/lib/localized-text";
 import { parsePrice, priceToInput } from "@/lib/money";
 import { cn } from "@/lib/utils/cn";
 
-import { DISH_TAGS, type DishTag } from "../schemas";
-import type { Dish } from "../types";
+import { DISH_TAGS, type DishTag, type EditorDish } from "../editor-types";
 
 import { LocalizedFields, type LocalizedValues } from "./localized-fields";
 import { PhotoField } from "./photo-field";
@@ -36,10 +35,12 @@ export type DishFormValues = LocalizedValues & {
 type DishDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  dish?: Dish;
+  dish?: EditorDish;
   locales: Locale[];
   defaultLocale: Locale;
   currency: string;
+  /** Afficher le choix des étiquettes (pas encore stockées en base hors démo). */
+  showTags: boolean;
   onSubmit: (values: DishFormValues) => Promise<boolean>;
   onUploadPhoto: (file: File) => Promise<{ key: string; url: string } | string>;
 };
@@ -63,6 +64,7 @@ function DishForm({
   locales,
   defaultLocale,
   currency,
+  showTags,
   onSubmit,
   onUploadPhoto,
   onOpenChange,
@@ -145,30 +147,32 @@ function DishForm({
         </div>
       </div>
 
-      <fieldset className="space-y-2">
-        <legend className="mb-2 text-sm font-medium">{t("tags")}</legend>
-        <div className="flex flex-wrap gap-2">
-          {DISH_TAGS.map((tag) => {
-            const active = values.tags.includes(tag);
-            return (
-              <button
-                key={tag}
-                type="button"
-                aria-pressed={active}
-                onClick={() => toggleTag(tag)}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                  active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "bg-background text-muted-foreground hover:border-primary/50",
-                )}
-              >
-                {tTags(tag)}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+      {showTags && (
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-sm font-medium">{t("tags")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {DISH_TAGS.map((tag) => {
+              const active = values.tags.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleTag(tag)}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-background text-muted-foreground hover:border-primary/50",
+                  )}
+                >
+                  {tTags(tag)}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
 
       <div className="space-y-2">
         <Label>{t("photo")}</Label>

@@ -1,21 +1,7 @@
-/** URL des QR codes et plages de tables. */
+/** Plages de tables (QR codes « Table N ») et URL encodée dans les QR. */
 import { describe, expect, it } from "vitest";
 
-import { publicMenuUrl, tableRange } from "@/features/qr-codes/qr";
-
-describe("publicMenuUrl", () => {
-  it("pointe vers /m/slug sans langue (le proxy choisit celle du client)", () => {
-    expect(publicMenuUrl("https://armenu.example", "dar-atlas")).toBe(
-      "https://armenu.example/m/dar-atlas",
-    );
-  });
-
-  it("ajoute la table en paramètre", () => {
-    expect(publicMenuUrl("http://localhost:3000", "demo", "12")).toBe(
-      "http://localhost:3000/m/demo?table=12",
-    );
-  });
-});
+import { tableRange } from "@/features/qr-codes/qr";
 
 describe("tableRange", () => {
   it("génère la plage demandée", () => {

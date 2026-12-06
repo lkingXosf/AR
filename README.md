@@ -34,12 +34,15 @@ pnpm dev                                # http://localhost:3000
 
 Créés par `pnpm db:seed`, mot de passe **`password1234`** pour tous (emails déjà vérifiés). Connexion sur `/fr/login`.
 
-| Email                | Organisation (`/fr/app/...`) | Rôle    |
-| -------------------- | ---------------------------- | ------- |
-| `owner@atlas.test`   | Atlas Food (`atlas`)         | owner   |
-| `manager@atlas.test` | Atlas Food (`atlas`)         | manager |
-| `staff@atlas.test`   | Atlas Food (`atlas`)         | staff   |
-| `owner@babel.test`   | Babel Group (`babel`)        | owner   |
+| Email                | Organisation (`/fr/app/...`)     | Rôle        |
+| -------------------- | -------------------------------- | ----------- |
+| `owner@atlas.test`   | Atlas Food (`atlas`)             | owner       |
+| `manager@atlas.test` | Atlas Food (`atlas`)             | manager     |
+| `staff@atlas.test`   | Atlas Food (`atlas`)             | staff       |
+| `owner@babel.test`   | Babel Group (`babel`)            | owner       |
+| `admin@ar.test`      | aucune : back-office `/fr/admin` | super_admin |
+
+Ces comptes n'existent que sur la base **locale** (le seed refuse toute autre base) : ne jamais les recréer en production. `admin@ar.test` est le seul compte du seed avec `is_super_admin = true` ; pour créer un super admin en production, voir [docs/security.md](docs/security.md#back-office-super-admin).
 
 Babel Group sert à vérifier l'isolation : aucun compte Atlas ne doit voir ses données. En local, les emails (vérification, réinitialisation, invitation) ne sont pas envoyés : avec `EMAIL_DRIVER=console`, leurs liens s'affichent dans le terminal de `pnpm dev`.
 
@@ -91,9 +94,26 @@ L'app Next.js est dans `apps/web`, mais elle dépend du workspace pnpm (`package
 > Si l'hébergeur impose `apps/web` comme dossier racine, il faudra rendre l'app autonome (sortie `standalone` de Next.js ou copie des configs partagées) : à traiter dans une PR dédiée.
 
 **Variables d'environnement** à saisir dans le panneau Hostinger (jamais dans le repo) :
-`BUILD_TARGET=hostinger` (choix du build, voir ci-dessus), `DATABASE_URL` (base MySQL Hostinger), `DB_CONNECTION_LIMIT` (garder 5 ou moins), `BETTER_AUTH_SECRET` (nouveau secret de production), `BETTER_AUTH_URL` et `NEXT_PUBLIC_APP_URL` (URL publique du site), `STORAGE_DRIVER`, `STORAGE_LOCAL_PATH` (dossier persistant hors du dossier de l'app), puis selon les fonctionnalités : `ANTHROPIC_API_KEY`, `CLAUDE_MENU_MODEL`, `PAYMENT_*`, `GPU_*`, `RESEND_API_KEY`, `SENTRY_DSN`. Les variables `MYSQL_*` ne servent qu'au Docker local.
+`BUILD_TARGET=hostinger` (choix du build, voir ci-dessus), `DATABASE_URL` (base MySQL Hostinger), `DB_CONNECTION_LIMIT` (garder 5 ou moins), `BETTER_AUTH_SECRET` (nouveau secret de production), `BETTER_AUTH_URL` et `NEXT_PUBLIC_APP_URL` (URL publique du site), `STORAGE_DRIVER`, `STORAGE_LOCAL_PATH` (dossier persistant, voir ci-dessous), puis selon les fonctionnalités : `ANTHROPIC_API_KEY`, `CLAUDE_MENU_MODEL`, `PAYMENT_*`, `GPU_*`, `RESEND_API_KEY`, `SENTRY_DSN`. Les variables `MYSQL_*` ne servent qu'au Docker local.
+
+**Stockage des fichiers** : Hostinger remplace `~/domains/<domaine>/hbuilds/current` à chaque déploiement. Les fichiers uploadés (photos de plats, modèles 3D, imports de menus) doivent donc être rangés **hors** de `domains/` et de `hbuilds/` :
+
+```
+STORAGE_DRIVER=local
+STORAGE_LOCAL_PATH=/home/u134372215/ar-storage
+```
+
+Le chemin doit être absolu : en production, un chemin relatif, absent ou situé dans le dossier de l'app fait échouer le démarrage avec un message clair (`STORAGE_LOCAL_PATH invalide : …`). Le dossier est créé au premier upload (droits `0o750`). À inclure dans les sauvegardes de l'hébergement.
 
 **Migrations** : à chaque déploiement qui contient une nouvelle migration, lancer `pnpm db:migrate` avec `DATABASE_URL` pointant sur la base Hostinger (depuis le terminal SSH de l'hébergement, ou depuis un poste autorisé dans « MySQL distant »). Les scripts `db:reset` et `db:seed` refusent toute base non locale.
+
+**Ordre obligatoire : la migration AVANT le code.** Hostinger redéploie `main` dès le merge : si le code qui lit une nouvelle table arrive avant la migration, les pages concernées échouent (table inexistante). Pour une PR qui ajoute une migration (ex. `0002_qr_codes.sql`, issue #11) :
+
+1. Une fois la PR approuvée, **avant de la merger**, se connecter en SSH à Hostinger.
+2. Appliquer la migration de la branche de la PR sur la base de production : depuis un clone du repo (terminal SSH, ou poste autorisé dans « MySQL distant »), `git fetch && git checkout <branche>`, `pnpm install --frozen-lockfile`, puis `pnpm db:migrate` avec la `DATABASE_URL` de production. Vérifier : `mysql u134372215_armenu -e "SHOW TABLES LIKE 'qr_codes';"`.
+3. Revenir sur `main` (`git checkout main`), puis merger la PR : le redéploiement trouve la table déjà créée.
+
+Les migrations sont additives (nouvelles tables, nouvelles colonnes) : le code déjà en production continue de fonctionner une fois la migration appliquée. Une migration destructive (suppression ou renommage) se fait en deux PR : d'abord le code qui ne lit plus l'ancienne colonne, puis la migration.
 
 ## Documentation
 

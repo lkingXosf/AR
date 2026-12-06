@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { localeNames, type Locale } from "@/i18n/config";
 import { requireLocale } from "@/lib/localized-text";
 
-import type { Category } from "../types";
+import type { EditorCategory } from "../editor-types";
 
 import { LocalizedFields, type LocalizedValues } from "./localized-fields";
 
@@ -29,14 +29,17 @@ export function CategoryDialog({
   category,
   locales,
   defaultLocale,
+  showVisibility,
   onSubmit,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Catégorie à modifier ; absente = création. */
-  category?: Category;
+  category?: EditorCategory;
   locales: Locale[];
   defaultLocale: Locale;
+  /** Afficher « Visible sur le menu » (pas encore stocké en base hors démo). */
+  showVisibility: boolean;
   onSubmit: (values: CategoryFormValues) => Promise<boolean>;
 }) {
   const t = useTranslations("menuEditor");
@@ -54,6 +57,7 @@ export function CategoryDialog({
           category={category}
           locales={locales}
           defaultLocale={defaultLocale}
+          showVisibility={showVisibility}
           onSubmit={onSubmit}
           onCancel={() => onOpenChange(false)}
           labels={{ save: tCommon("save"), cancel: tCommon("cancel") }}
@@ -67,13 +71,15 @@ function CategoryForm({
   category,
   locales,
   defaultLocale,
+  showVisibility,
   onSubmit,
   onCancel,
   labels,
 }: {
-  category?: Category;
+  category?: EditorCategory;
   locales: Locale[];
   defaultLocale: Locale;
+  showVisibility: boolean;
   onSubmit: (values: CategoryFormValues) => Promise<boolean>;
   onCancel: () => void;
   labels: { save: string; cancel: string };
@@ -110,14 +116,16 @@ function CategoryForm({
         descriptionLabel={t("categoryDescription")}
         error={error}
       />
-      <div className="flex items-center justify-between rounded-lg border p-3">
-        <Label htmlFor="category-visible">{t("visible")}</Label>
-        <Switch
-          id="category-visible"
-          checked={values.isVisible}
-          onCheckedChange={(isVisible) => setValues({ ...values, isVisible })}
-        />
-      </div>
+      {showVisibility && (
+        <div className="flex items-center justify-between rounded-lg border p-3">
+          <Label htmlFor="category-visible">{t("visible")}</Label>
+          <Switch
+            id="category-visible"
+            checked={values.isVisible}
+            onCheckedChange={(isVisible) => setValues({ ...values, isVisible })}
+          />
+        </div>
+      )}
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onCancel}>
           {labels.cancel}

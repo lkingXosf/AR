@@ -1,23 +1,19 @@
-import type { Category, Dish, MenuApi } from "../types";
+import type { EditorCategory, EditorDish, MenuApi } from "../editor-types";
 
 /**
- * Implémentation FICTIVE de MenuApi (workflow « contrat d'abord ») : simule la latence
- * réseau et renvoie des succès, sans rien enregistrer. L'état est tenu par l'éditeur.
- *
- * TODO(menu) : remplacer par les server actions de la plateforme, ex.
- *   createCategory: (input) => createCategoryAction(orgSlug, input)
+ * Implémentation de DÉMONSTRATION (/demo) : simule la latence réseau et renvoie des succès,
+ * sans rien enregistrer. L'état est tenu par l'éditeur.
  */
 const delay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function createMockMenuApi(): MenuApi {
   return {
-    async createCategory(input) {
+    capabilities: { tags: true, categoryVisibility: true },
+    async createCategory(fields) {
       await delay();
-      const category: Category = {
+      const category: EditorCategory = {
         id: crypto.randomUUID(),
-        name: input.name,
-        description: input.description ?? {},
-        isVisible: input.isVisible ?? true,
+        ...fields,
         position: Number.MAX_SAFE_INTEGER,
         dishes: [],
       };
@@ -35,16 +31,12 @@ export function createMockMenuApi(): MenuApi {
       await delay(150);
       return { ok: true };
     },
-    async createDish(input) {
+    async createDish(categoryId, fields) {
       await delay();
-      const dish: Dish = {
+      const dish: EditorDish = {
         id: crypto.randomUUID(),
-        categoryId: input.categoryId,
-        name: input.name,
-        description: input.description ?? {},
-        price: input.price,
-        tags: input.tags ?? [],
-        isAvailable: input.isAvailable ?? true,
+        categoryId,
+        ...fields,
         position: Number.MAX_SAFE_INTEGER,
         photoUrl: null,
         model: null,
@@ -69,8 +61,8 @@ export function createMockMenuApi(): MenuApi {
     },
     async uploadDishPhoto(file) {
       await delay(400);
-      // Aperçu local uniquement : la vraie version passera par le stockage (/api/files).
-      return { ok: true, data: { key: `mock/${file.name}`, url: URL.createObjectURL(file) } };
+      // Aperçu local uniquement (la démo n'envoie rien au serveur).
+      return { ok: true, data: { key: `demo/${file.name}`, url: URL.createObjectURL(file) } };
     },
   };
 }

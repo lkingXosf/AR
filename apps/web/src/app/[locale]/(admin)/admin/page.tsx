@@ -6,14 +6,11 @@ import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AdminConsole, SAMPLE_ADMIN_ROWS, SAMPLE_ADMIN_STATS } from "@/features/admin";
+import { AdminConsole, getPlatformStats, requireAdminAccess } from "@/features/admin";
 import { Link } from "@/i18n/navigation";
-import { requireSuperAdmin } from "@/lib/db/tenant";
 
-import { withTenantGuard } from "../../(dashboard)/_lib/tenant-guard";
-
-/** Back-office de la plateforme : réservé aux super_admin (vérifié côté serveur). */
-export default async function AdminPage() {
+/** Back-office de la plateforme : réservé aux super_admin (layout + garde de la page). */
+export default async function AdminPage({ params }: PageProps<"/[locale]/admin">) {
   const t = await getTranslations("admin");
   return (
     <div className="min-h-dvh">
@@ -30,16 +27,31 @@ export default async function AdminPage() {
       <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
         <PageHeader title={t("title")} description={t("description")} />
         <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
-          <AdminContent />
+          <AdminContent params={params} />
         </Suspense>
       </main>
     </div>
   );
 }
 
-async function AdminContent() {
-  // 401 -> connexion ; utilisateur non super_admin -> 404 (on ne révèle pas le back-office).
-  await withTenantGuard(() => requireSuperAdmin());
-  // TODO(admin) : queries de la plateforme (restaurants, abonnements, chiffres).
-  return <AdminConsole stats={SAMPLE_ADMIN_STATS} initialRows={SAMPLE_ADMIN_ROWS} demo />;
+async function AdminContent({ params }: Pick<PageProps<"/[locale]/admin">, "params">) {
+  const { locale } = await params;
+  // Garde de la page elle-même (le layout ne suffit pas, voir features/admin/access.ts).
+  await requireAdminAccess(locale);
+  const stats = await getPlatformStats();
+  return (
+    <AdminConsole
+      stats={{
+        organizations: stats.organizations,
+        restaurants: stats.restaurants,
+        users: stats.users,
+        // Abonnements et revenus : disponibles avec le module billing (tables plans / subscriptions).
+        activeSubscriptions: null,
+        mrr: null,
+        currency: "MAD",
+      }}
+      // TODO(admin) : liste des restaurants via la query du back-office (actions d'administration).
+      initialRows={[]}
+    />
+  );
 }

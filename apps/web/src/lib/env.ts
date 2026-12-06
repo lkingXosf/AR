@@ -29,7 +29,9 @@ const serverSchema = z.object({
 
   // Stockage des fichiers
   STORAGE_DRIVER: z.enum(["local", "r2"]).default("local"),
-  STORAGE_LOCAL_PATH: z.string().min(1).default("../../storage"),
+  // Production : chemin ABSOLU obligatoire (voir parseStorageEnv). Dev/test : défaut
+  // DEFAULT_STORAGE_LOCAL_PATH, relatif à la racine du repo.
+  STORAGE_LOCAL_PATH: optionalString,
 
   // IA
   ANTHROPIC_API_KEY: optionalString,
@@ -103,4 +105,60 @@ export function getServerEnv(): ServerEnv {
   }
   serverEnv ??= parseServerEnv(process.env);
   return serverEnv;
+}
+
+// ---------------------------------------------------------------------------
+// Stockage des fichiers
+// ---------------------------------------------------------------------------
+
+/** Dossier du pilote local en dev/test, relatif à la RACINE du repo (ignoré par git). */
+export const DEFAULT_STORAGE_LOCAL_PATH = "storage";
+
+/** Message unique : ne cite que STORAGE_LOCAL_PATH, jamais une valeur ni une autre variable. */
+export const STORAGE_LOCAL_PATH_PRODUCTION_MESSAGE =
+  "STORAGE_LOCAL_PATH invalide : en production avec STORAGE_DRIVER=local, indiquer un chemin " +
+  "ABSOLU hors du dossier de l'application (ex. /home/<utilisateur>/ar-storage). Un chemin " +
+  "relatif finit dans le dossier de build, remplacé à chaque déploiement.";
+
+const storageSchema = serverSchema.pick({ STORAGE_DRIVER: true, STORAGE_LOCAL_PATH: true });
+
+export type StorageEnv = Readonly<{
+  driver: ServerEnv["STORAGE_DRIVER"];
+  /** Absolu en production ; en dev/test, éventuellement relatif à la racine du repo. */
+  localPath: string;
+}>;
+
+/** Chemin absolu POSIX (/home/...) ou Windows (C:\..., C:/..., \\serveur\partage). */
+export function isAbsolutePath(value: string): boolean {
+  if (value.startsWith("/") || value.startsWith("\\\\")) return true;
+  const drive = value.charCodeAt(0) | 0x20; // lettre en minuscule
+  return drive >= 97 && drive <= 122 && value[1] === ":" && (value[2] === "/" || value[2] === "\\");
+}
+
+/**
+ * Configuration du stockage, validée SEULE (sans les autres variables) : une erreur ne cite
+ * jamais d'autre variable. En production (NODE_ENV=production) avec le pilote local,
+ * STORAGE_LOCAL_PATH est obligatoire et absolu.
+ */
+export function parseStorageEnv(source: Record<string, string | undefined>): StorageEnv {
+  const parsed = storageSchema.safeParse(source);
+  if (!parsed.success) {
+    throw new Error(`Configuration du stockage invalide :\n${formatIssues(parsed.error)}`);
+  }
+  const { STORAGE_DRIVER: driver, STORAGE_LOCAL_PATH: value } = parsed.data;
+  if (driver === "local" && source.NODE_ENV === "production" && !(value && isAbsolutePath(value))) {
+    throw new Error(STORAGE_LOCAL_PATH_PRODUCTION_MESSAGE);
+  }
+  return Object.freeze({ driver, localPath: value ?? DEFAULT_STORAGE_LOCAL_PATH });
+}
+
+let storageEnv: StorageEnv | undefined;
+
+/** Configuration du stockage (serveur uniquement), validée à la première lecture. */
+export function getStorageEnv(): StorageEnv {
+  if (typeof window !== "undefined") {
+    throw new Error("getStorageEnv() ne doit jamais être appelé côté client.");
+  }
+  storageEnv ??= parseStorageEnv(process.env);
+  return storageEnv;
 }

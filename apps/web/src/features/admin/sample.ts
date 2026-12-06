@@ -1,4 +1,4 @@
-import type { AdminRestaurantRow, AdminStats } from "./types";
+import type { AdminConsoleStats as AdminStats, AdminRestaurantRow } from "./console-types";
 
 /** Données d'EXEMPLE du back-office (démo et en attendant les queries de la plateforme). */
 export const SAMPLE_ADMIN_ROWS: AdminRestaurantRow[] = [
@@ -67,6 +67,7 @@ export const SAMPLE_ADMIN_ROWS: AdminRestaurantRow[] = [
 export const SAMPLE_ADMIN_STATS: AdminStats = {
   organizations: 5,
   restaurants: SAMPLE_ADMIN_ROWS.length,
+  users: 7,
   activeSubscriptions: 3,
   mrr: 29900 + 89900 + 29900,
   currency: "MAD",

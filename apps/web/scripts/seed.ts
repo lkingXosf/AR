@@ -1,19 +1,24 @@
 /**
  * pnpm db:seed : données de développement LOCAL (comptes documentés dans le README).
- * - Atlas Food : un owner, un manager et un staff + 1 restaurant ;
- * - Babel Group : un owner + 1 restaurant (pour vérifier l'isolation à la main).
- * Idempotent : ce qui existe déjà (organisation, compte, appartenance, restaurant) est conservé,
+ * - Atlas Food : un owner, un manager et un staff + 1 restaurant (avec un menu vide) ;
+ * - Babel Group : un owner + 1 restaurant avec un menu vide (pour vérifier l'isolation à la main) ;
+ * - un super_admin du back-office /admin (admin@ar.test), membre d'aucune organisation.
+ * is_super_admin n'est écrit QUE par ce script (base locale) : jamais par l'app.
+ * Idempotent : ce qui existe déjà (organisation, compte, appartenance, restaurant, menu) est conservé,
  * seul ce qui manque est ajouté. Refuse toute base non locale. Jamais de données réelles.
  */
 import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
 
-import { account, member, organization, restaurants, user } from "../src/lib/db/schema";
+import { account, member, menus, organization, restaurants, user } from "../src/lib/db/schema";
 
 import { assertLocalDatabase, connect, loadDatabaseUrl } from "./lib/db";
 
 /** Mot de passe de tous les comptes de démo (10 caractères minimum). */
 const DEV_PASSWORD = "password1234";
+
+/** Compte super_admin de démo (local uniquement). */
+const SUPER_ADMIN = { name: "Super Admin", email: "admin@ar.test" };
 
 type SeedMember = { name: string; email: string; role: "owner" | "manager" | "staff" };
 
@@ -60,6 +65,41 @@ const url = loadDatabaseUrl();
 assertLocalDatabase(url);
 const { db, close } = await connect(url);
 
+/** Compte email + mot de passe (créé s'il manque) ; renvoie son id. */
+async function ensureUser(
+  seedUser: { name: string; email: string },
+  passwordHash: string,
+): Promise<string> {
+  const existing = (
+    await db.select({ id: user.id }).from(user).where(eq(user.email, seedUser.email)).limit(1)
+  )[0]?.id;
+  if (existing) return existing;
+
+  const userId = crypto.randomUUID();
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    await tx.insert(user).values({
+      id: userId,
+      name: seedUser.name,
+      email: seedUser.email,
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+    // Compte "credential" : même format que l'inscription email + mot de passe de Better Auth.
+    await tx.insert(account).values({
+      id: crypto.randomUUID(),
+      accountId: userId,
+      providerId: "credential",
+      userId,
+      password: passwordHash,
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+  return userId;
+}
+
 try {
   const passwordHash = await hashPassword(DEV_PASSWORD);
 
@@ -84,32 +124,7 @@ try {
 
     // Comptes et appartenances
     for (const seedMember of item.members) {
-      let userId = (
-        await db.select({ id: user.id }).from(user).where(eq(user.email, seedMember.email)).limit(1)
-      )[0]?.id;
-      if (!userId) {
-        userId = crypto.randomUUID();
-        await db.transaction(async (tx) => {
-          await tx.insert(user).values({
-            id: userId!,
-            name: seedMember.name,
-            email: seedMember.email,
-            emailVerified: true,
-            createdAt: now,
-            updatedAt: now,
-          });
-          // Compte "credential" : même format que l'inscription email + mot de passe de Better Auth.
-          await tx.insert(account).values({
-            id: crypto.randomUUID(),
-            accountId: userId!,
-            providerId: "credential",
-            userId: userId!,
-            password: passwordHash,
-            createdAt: now,
-            updatedAt: now,
-          });
-        });
-      }
+      const userId = await ensureUser(seedMember, passwordHash);
 
       const isMember = await db
         .select({ id: member.id })
@@ -129,17 +144,39 @@ try {
     }
 
     // Restaurant
-    const hasRestaurant = await db
+    const existingRestaurant = await db
       .select({ id: restaurants.id })
       .from(restaurants)
       .where(eq(restaurants.slug, item.restaurant.slug))
       .limit(1);
-    if (hasRestaurant.length === 0) {
+    let restaurantId = existingRestaurant[0]?.id;
+    if (!restaurantId) {
+      restaurantId = crypto.randomUUID();
       await db
         .insert(restaurants)
-        .values({ organizationId, isPublished: true, ...item.restaurant });
+        .values({ id: restaurantId, organizationId, isPublished: true, ...item.restaurant });
+    }
+
+    // Menu principal, vide (les plats de démo arrivent avec l'issue #10).
+    const hasMenu = await db
+      .select({ id: menus.id })
+      .from(menus)
+      .where(eq(menus.restaurantId, restaurantId))
+      .limit(1);
+    if (hasMenu.length === 0) {
+      await db.insert(menus).values({
+        organizationId,
+        restaurantId,
+        name: { fr: "Carte", ar: "القائمة", en: "Menu" },
+      });
     }
   }
+
+  // Super admin : seul endroit de tout le repo qui écrit is_super_admin (base locale uniquement).
+  const adminId = await ensureUser(SUPER_ADMIN, passwordHash);
+  await db.update(user).set({ isSuperAdmin: true }).where(eq(user.id, adminId));
+  console.log(`Back-office (/admin)
+  - super_admin ${SUPER_ADMIN.email} / ${DEV_PASSWORD}`);
 } finally {
   await close();
 }

@@ -86,9 +86,16 @@ const nextConfig: NextConfig = {
     return config;
   },
 
-  // Hébergement contraint : un seul processus, pas de workers ni de compilations parallèles.
-  ...(lowResources && {
-    experimental: {
+  experimental: {
+    // forbidden() (page 403 du back-office, voir app/[locale]/forbidden.tsx).
+    authInterrupts: true,
+    // Uploads par server action : photos des plats (5 Mo), modèles .glb (15 Mo), imports de
+    // menus (10 Mo). Les actions revalident chacune leur propre limite, plus stricte.
+    serverActions: { bodySizeLimit: "16mb" },
+    // Le proxy (src/proxy.ts) met le corps des requêtes en mémoire : même plafond.
+    proxyClientMaxBodySize: "16mb",
+    // Hébergement contraint : un seul processus, pas de workers ni de compilations parallèles.
+    ...(lowResources && {
       cpus: 1,
       memoryBasedWorkersCount: false,
       workerThreads: false,
@@ -97,8 +104,8 @@ const nextConfig: NextConfig = {
       parallelServerBuildTraces: false,
       webpackMemoryOptimizations: true,
       staticGenerationMaxConcurrency: 1,
-    },
-  }),
+    }),
+  },
 };
 
 export default withNextIntl(nextConfig);

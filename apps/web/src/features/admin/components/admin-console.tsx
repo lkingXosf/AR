@@ -30,7 +30,7 @@ import { PLAN_IDS, type PlanId, type SubscriptionStatus } from "@/features/billi
 import { Link } from "@/i18n/navigation";
 import { centsToAmount } from "@/lib/money";
 
-import type { AdminRestaurantRow, AdminStats } from "../types";
+import type { AdminConsoleStats as AdminStats, AdminRestaurantRow } from "../console-types";
 
 const STATUSES: SubscriptionStatus[] = ["active", "trialing", "past_due", "canceled"];
 const ALL = "__all__";
@@ -96,19 +96,29 @@ export function AdminConsole({
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label={t("stats.organizations")} value={format.number(stats.organizations)} />
+        <StatTile
+          label={t("stats.organizations")}
+          value={format.number(stats.organizations)}
+          hint={stats.users === null ? undefined : t("stats.users", { count: stats.users })}
+        />
         <StatTile label={t("stats.restaurants")} value={format.number(stats.restaurants)} />
         <StatTile
           label={t("stats.activeSubscriptions")}
-          value={format.number(stats.activeSubscriptions)}
+          value={
+            stats.activeSubscriptions === null ? "—" : format.number(stats.activeSubscriptions)
+          }
         />
         <StatTile
           label={t("stats.mrr")}
-          value={format.number(centsToAmount(stats.mrr), {
-            style: "currency",
-            currency: stats.currency,
-            notation: "compact",
-          })}
+          value={
+            stats.mrr === null
+              ? "—"
+              : format.number(centsToAmount(stats.mrr), {
+                  style: "currency",
+                  currency: stats.currency,
+                  notation: "compact",
+                })
+          }
         />
       </div>
 

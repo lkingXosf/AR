@@ -8,6 +8,20 @@
       "when": 1795705870900,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1796116886560,
+      "tag": "0001_menu",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796159462716,
+      "tag": "0002_qr_codes",
+      "breakpoints": true
     }
   ]
 }

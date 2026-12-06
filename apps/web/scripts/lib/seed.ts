@@ -12,17 +12,16 @@
  * retrouvés par slug ou email ; menus, catégories et plats par leur nom FR dans leur parent,
  * et MIS À JOUR (textes, prix, disponibilité, position).
  *
- * TODO(#9, photos de démo) : quand la PR #60 (uploadDishImage) sera sur main, générer pour
- * chaque plat qui a `photo` une image 1200×900 avec sharp (aplat + dégradé de ces couleurs,
- * sans texte), et la passer par le MÊME pipeline que uploadDishImage (validation, ré-encodage
- * WebP, tenantStorageKey) via la fonction partagée de features/menu/dish-photos.ts, sans
- * chemin parallèle. Relancer ne doit pas créer de nouveau fichier si la photo existe déjà.
+ * PHOTOS D'EXEMPLE (scripts/lib/demo-photos.ts) : 12 plats d'Atlas sur 15 ont une photo GÉNÉRÉE
+ * localement (aplat + dégradé, sans texte, 1200×900), passée par la même fonction que
+ * l'action uploadDishImage (storeDishImage). Relancer réutilise les photos existantes.
  */
 import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
 import type { MySql2Database } from "drizzle-orm/mysql2";
 
 import * as schema from "../../src/lib/db/schema";
+import type { TenantContext } from "../../src/lib/db/tenant";
 import {
   account,
   categories,
@@ -36,6 +35,8 @@ import {
 import { ATLAS_MENUS } from "../seed-data/atlas-menu";
 import { BABEL_MENUS } from "../seed-data/babel-menu";
 import type { SeedMenu } from "../seed-data/types";
+
+import { syncDemoPhotos, type DemoPhotoTarget } from "./demo-photos";
 
 export type SeedDb = MySql2Database<typeof schema>;
 
@@ -206,7 +207,8 @@ async function upsertMenus(
   organizationId: string,
   restaurantId: string,
   seedMenus: readonly SeedMenu[],
-): Promise<void> {
+): Promise<DemoPhotoTarget[]> {
+  const photoTargets: DemoPhotoTarget[] = [];
   const existingMenus = await db
     .select({ id: menus.id, name: menus.name })
     .from(menus)
@@ -244,7 +246,7 @@ async function upsertMenus(
       }
 
       const existingDishes = await db
-        .select({ id: dishes.id, name: dishes.name })
+        .select({ id: dishes.id, name: dishes.name, imageKey: dishes.imageKey })
         .from(dishes)
         .where(and(eq(dishes.organizationId, organizationId), eq(dishes.categoryId, categoryId)));
 
@@ -256,15 +258,19 @@ async function upsertMenus(
           isAvailable: seedDish.isAvailable ?? true,
           position: dishPosition,
         };
-        const dishId = findByFrenchName(existingDishes, seedDish.name.fr);
+        let dishId = findByFrenchName(existingDishes, seedDish.name.fr);
         if (dishId) {
           await db.update(dishes).set(dishFields).where(eq(dishes.id, dishId));
         } else {
-          await db.insert(dishes).values({ organizationId, categoryId, ...dishFields });
+          dishId = crypto.randomUUID();
+          await db.insert(dishes).values({ id: dishId, organizationId, categoryId, ...dishFields });
         }
+        const imageKey = existingDishes.find((dish) => dish.id === dishId)?.imageKey ?? null;
+        photoTargets.push({ dishId, photo: seedDish.photo, imageKey });
       }
     }
   }
+  return photoTargets;
 }
 
 /** Remplit la base LOCALE avec les données de démo (idempotent). */
@@ -275,14 +281,23 @@ export async function seedDatabase(db: SeedDb, log: SeedLog = console.log): Prom
     const organizationId = await ensureOrganization(db, item);
     log(`${item.organization.name} (/app/${item.organization.slug})`);
 
+    let ownerId: string | undefined;
     for (const seedMember of item.members) {
       const userId = await ensureUser(db, seedMember, passwordHash);
       await ensureMember(db, organizationId, userId, seedMember.role);
+      if (seedMember.role === "owner") ownerId ??= userId;
       log(`  - ${seedMember.role.padEnd(7)} ${seedMember.email} / ${DEV_PASSWORD}`);
     }
+    if (!ownerId) throw new Error(`Seed : aucun owner pour ${item.organization.slug}.`);
 
     const restaurantId = await ensureRestaurant(db, organizationId, item.restaurant);
-    await upsertMenus(db, organizationId, restaurantId, item.menus);
+    const photoTargets = await upsertMenus(db, organizationId, restaurantId, item.menus);
+    // Contexte de l'owner (seed local de confiance) : mêmes contrôles que l'action d'upload.
+    const ctx: TenantContext = Object.freeze({ organizationId, userId: ownerId, role: "owner" });
+    const photos = await syncDemoPhotos(ctx, photoTargets);
+    log(
+      `  Photos d'exemple : ${photos.created} créée(s), ${photos.reused} réutilisée(s), ${photos.removed} retirée(s)`,
+    );
     const visibleDishes = item.menus
       .filter((menu) => menu.isActive)
       .flatMap((menu) => menu.categories.flatMap((category) => category.dishes)).length;

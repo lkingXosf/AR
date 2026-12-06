@@ -6,3 +6,4 @@ export * from "./menu";
 export * from "./qr-codes";
 export * from "./dish-models";
 export * from "./menu-events";
+export * from "./menu-imports";

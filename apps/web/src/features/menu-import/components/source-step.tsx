@@ -40,8 +40,11 @@ export type SourceSubmission = {
 /** Étape 1 : choix de la source et envoi (photos multi-pages, PDF, tableur ou lien). */
 export function SourceStep({
   onSubmit,
+  aiUnavailable = false,
 }: {
   onSubmit: (submission: SourceSubmission) => Promise<void>;
+  /** Clé de l'API Claude absente côté serveur : l'import est désactivé. */
+  aiUnavailable?: boolean;
 }) {
   const t = useTranslations("menuImport");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -207,7 +210,16 @@ export function SourceStep({
         </Label>
       </div>
 
-      <Button type="submit" size="lg" disabled={pending}>
+      {aiUnavailable && (
+        <p
+          role="alert"
+          className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+        >
+          {t("errors.AI_UNAVAILABLE")}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" disabled={pending || aiUnavailable}>
         {pending ? <Loader2Icon className="animate-spin" /> : <SparklesIcon />}
         {t("start")}
       </Button>

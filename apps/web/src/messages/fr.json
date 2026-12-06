@@ -480,7 +480,25 @@
     "confirm": "Importer dans le menu",
     "cancel": "Abandonner",
     "imported": "Menu importé : {count, plural, =1 {1 plat ajouté} other {# plats ajoutés}}.",
-    "goToMenu": "Voir le menu"
+    "goToMenu": "Voir le menu",
+    "targetMenu": "Importer dans",
+    "newMenu": "Un nouveau menu",
+    "pricesRequired": "{count, plural, =1 {1 plat sans prix : indiquez-le ou décochez-le} other {# plats sans prix : indiquez-les ou décochez-les}}",
+    "errors": {
+      "AI_UNAVAILABLE": "L'import par IA n'est pas encore activé sur ce serveur (clé de l'API Claude manquante).",
+      "AI_BUSY": "Le service d'IA est très sollicité. Réessayez dans quelques minutes.",
+      "AI_ERROR": "Le service d'IA a rencontré une erreur. Réessayez.",
+      "EXTRACTION_REFUSED": "Ce document n'a pas pu être analysé.",
+      "EXTRACTION_EMPTY": "Aucun plat n'a été trouvé dans ce document. Vérifiez qu'il s'agit bien d'un menu lisible.",
+      "EXTRACTION_INVALID_OUTPUT": "L'analyse n'a pas abouti. Réessayez.",
+      "URL_BLOCKED": "Cette adresse n'est pas autorisée (adresse publique http ou https uniquement).",
+      "URL_UNREACHABLE": "La page n'a pas pu être chargée. Vérifiez l'adresse.",
+      "URL_NOT_HTML": "Cette adresse ne mène pas à une page web.",
+      "URL_TOO_LARGE": "La page est trop volumineuse (2 Mo maximum).",
+      "NOT_READY": "Cet import n'est pas prêt à être importé.",
+      "FILE_TOO_LARGE": "Fichiers trop volumineux (10 Mo par fichier, 15 Mo au total).",
+      "UNSUPPORTED_FILE": "Format de fichier non pris en charge pour cette source."
+    }
   },
   "analytics": {
     "description": "Comment vos clients utilisent votre menu.",

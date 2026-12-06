@@ -154,7 +154,7 @@ export function createMockImportApi(): MenuImportApi {
       if (!job) return { ok: false, error: "NOT_FOUND" };
       job.status = "completed";
       const dishCount = menu.categories.reduce((sum, category) => sum + category.dishes.length, 0);
-      return { ok: true, data: { dishCount } };
+      return { ok: true, data: { dishCount, menuId: "demo-menu" } };
     },
   };
 }

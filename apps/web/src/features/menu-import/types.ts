@@ -24,9 +24,15 @@ export type ExtractedDish = {
   /** Page du document d'origine (1-based) où le plat a été lu. */
   page: number;
   confidence: FieldConfidence;
+  /** Traductions automatiques (option « traduire »), par langue. */
+  translations?: Partial<Record<Locale, { name: string; description: string }>>;
 };
 
-export type ExtractedCategory = { name: string; dishes: ExtractedDish[] };
+export type ExtractedCategory = {
+  name: string;
+  dishes: ExtractedDish[];
+  translations?: Partial<Record<Locale, string>>;
+};
 
 export type ExtractedMenu = {
   /** Langue détectée du document. */
@@ -60,5 +66,10 @@ export type MenuImportApi = {
   }): Promise<ImportApiResult<MenuImportJob>>;
   getStatus(jobId: string): Promise<ImportApiResult<MenuImportJob>>;
   /** Import en transaction des plats retenus (après vérification). */
-  confirm(jobId: string, menu: ExtractedMenu): Promise<ImportApiResult<{ dishCount: number }>>;
+  confirm(
+    jobId: string,
+    menu: ExtractedMenu,
+    /** Menu existant où importer ; null ou absent : nouveau menu. */
+    menuId?: string | null,
+  ): Promise<ImportApiResult<{ dishCount: number; menuId: string }>>;
 };

@@ -89,6 +89,11 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 - **Statistiques (écriture)** : `POST /api/events` enregistre des événements **anonymes** (`menu_view`, `dish_view`, `ar_open`) dans `menu_events`, sans session. Seconde exception, limitée à de l’**écriture** : `features/analytics/repository.ts` (`recordPublicEvent`) résout le restaurant **publié** par son slug côté serveur (l’organisation ne vient jamais du client), n’accepte un `dishId` que s’il appartient à ce restaurant, ne renvoie aucune donnée (toujours 204) et n’enregistre ni IP ni identifiant de visiteur. Limite : 120 événements par minute et par IP.
 - Toute nouvelle exception doit être documentée ici et validée en relecture.
 
+### Requêtes sortantes (import par URL)
+
+- L’import de menu depuis une page web (`features/menu-import/sources/url.ts`) est la seule requête HTTP sortante déclenchée par un utilisateur. Elle est protégée contre le SSRF : http(s) et ports 80 / 443 uniquement, adresse IP vérifiée au moment de la connexion (réseaux privés, loopback, link-local dont les métadonnées cloud, CGNAT, multicast et IPv6 locales refusés, y compris après redirection), 10 s et 2 Mo maximum. Tests : `tests/menu-import-ssrf.test.ts`.
+- Les fichiers envoyés pour un import sont privés (`{organizationId}/{restaurantId}/imports/...`), jamais sous `public/`.
+
 ### Fichiers
 
 - Les clés de stockage sont toujours `{organizationId}/{restaurantId}/{visibilité}/...`, construites par `tenantStorageKey(ctx, ...)`. Le code métier passe par `getTenantStorage(ctx)`, qui préfixe chaque clé par l'`organizationId` du contexte : une clé visant une autre organisation est rangée sous la sienne et ne peut jamais l'atteindre.

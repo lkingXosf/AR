@@ -5,6 +5,8 @@ import type { FieldConfidence, ImportSource } from "./types";
  * l'import par URL contre le SSRF (tâche plateforme) : ne jamais s'y fier seul.
  */
 export const IMPORT_FILE_MAX_BYTES = 10 * 1024 * 1024;
+/** Total d’un envoi (limite des server actions : 16 Mo, voir next.config.ts). */
+export const IMPORT_TOTAL_MAX_BYTES = 15 * 1024 * 1024;
 
 export const SOURCE_RULES: Record<
   ImportSource,

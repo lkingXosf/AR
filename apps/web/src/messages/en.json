@@ -480,7 +480,25 @@
     "confirm": "Import into the menu",
     "cancel": "Discard",
     "imported": "Menu imported: {count, plural, =1 {1 dish added} other {# dishes added}}.",
-    "goToMenu": "View menu"
+    "goToMenu": "View menu",
+    "targetMenu": "Import into",
+    "newMenu": "A new menu",
+    "pricesRequired": "{count, plural, =1 {1 dish has no price: add it or untick it} other {# dishes have no price: add them or untick them}}",
+    "errors": {
+      "AI_UNAVAILABLE": "AI import is not enabled on this server yet (Claude API key missing).",
+      "AI_BUSY": "The AI service is very busy. Please try again in a few minutes.",
+      "AI_ERROR": "The AI service ran into an error. Please try again.",
+      "EXTRACTION_REFUSED": "This document could not be analyzed.",
+      "EXTRACTION_EMPTY": "No dishes were found in this document. Make sure it is a readable menu.",
+      "EXTRACTION_INVALID_OUTPUT": "The analysis did not complete. Please try again.",
+      "URL_BLOCKED": "This address is not allowed (public http or https addresses only).",
+      "URL_UNREACHABLE": "The page could not be loaded. Please check the address.",
+      "URL_NOT_HTML": "This address does not lead to a web page.",
+      "URL_TOO_LARGE": "The page is too large (2 MB maximum).",
+      "NOT_READY": "This import is not ready to be imported.",
+      "FILE_TOO_LARGE": "Files too large (10 MB per file, 15 MB in total).",
+      "UNSUPPORTED_FILE": "File format not supported for this source."
+    }
   },
   "analytics": {
     "description": "How your guests use your menu.",

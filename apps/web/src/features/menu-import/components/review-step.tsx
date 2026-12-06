@@ -53,9 +53,16 @@ export function ReviewStep({
   currency,
   onConfirm,
   onCancel,
+  target,
 }: {
   job: MenuImportJob;
   currency: string;
+  /** Choix du menu de destination (import réel) ; absent en démo. */
+  target?: {
+    menus: { id: string; name: string }[];
+    menuId: string | null;
+    onChange: (menuId: string | null) => void;
+  };
   onConfirm: (menu: ExtractedMenu) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -76,6 +83,8 @@ export function ReviewStep({
   const usedCategories = categories.filter((category) =>
     category.dishes.some((dish) => dish.include),
   );
+  // Un plat importé doit avoir un prix (colonne obligatoire en base).
+  const missingPrices = included.filter((dish) => parsePrice(dish.price) === null).length;
 
   function updateDish(key: string, patch: Partial<Omit<ReviewDish, "doubtful">>) {
     setCategories((current) =>
@@ -244,12 +253,36 @@ export function ReviewStep({
           >
             {t("doubtfulCount", { count: doubtfulCount })}
           </p>
+          {missingPrices > 0 && (
+            <p className="text-destructive">{t("pricesRequired", { count: missingPrices })}</p>
+          )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {target && (
+            <label className="flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground">{t("targetMenu")}</span>
+              <select
+                value={target.menuId ?? ""}
+                onChange={(event) => target.onChange(event.target.value || null)}
+                className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+              >
+                {target.menus.map((menu) => (
+                  <option key={menu.id} value={menu.id}>
+                    {menu.name}
+                  </option>
+                ))}
+                <option value="">{t("newMenu")}</option>
+              </select>
+            </label>
+          )}
           <Button variant="ghost" onClick={onCancel}>
             {t("cancel")}
           </Button>
-          <Button onClick={confirm} disabled={pending || included.length === 0}>
+          <Button
+            onClick={confirm}
+            disabled={pending || included.length === 0 || missingPrices > 0}
+            title={missingPrices > 0 ? t("pricesRequired", { count: missingPrices }) : undefined}
+          >
             {pending && <Loader2Icon className="animate-spin" />}
             {t("confirm")}
           </Button>

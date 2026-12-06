@@ -3,14 +3,15 @@ import { Suspense } from "react";
 
 import { PageHeader } from "@/components/layout/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ImportWizard } from "@/features/menu-import";
-import { getOrganizationRestaurant } from "@/features/restaurants";
+import { getImportPageData, ImportWizard } from "@/features/menu-import";
+import { defaultLocale, isLocale } from "@/i18n/config";
+import { localize } from "@/lib/localized-text";
 
 import { withTenantGuard } from "../../../../../_lib/tenant-guard";
 
-export default async function ImportPage({
-  params,
-}: PageProps<"/[locale]/app/[org]/r/[restaurantId]/import">) {
+type Props = PageProps<"/[locale]/app/[org]/r/[restaurantId]/import">;
+
+export default async function ImportPage({ params }: Props) {
   const t = await getTranslations("dashboard.nav");
   const tImport = await getTranslations("menuImport");
   return (
@@ -23,16 +24,22 @@ export default async function ImportPage({
   );
 }
 
-async function ImportLoader({
-  params,
-}: Pick<PageProps<"/[locale]/app/[org]/r/[restaurantId]/import">, "params">) {
-  const { org, restaurantId } = await params;
-  const restaurant = await withTenantGuard(() => getOrganizationRestaurant(org, restaurantId));
+async function ImportLoader({ params }: Pick<Props, "params">) {
+  const { locale, org, restaurantId } = await params;
+  const data = await withTenantGuard(() => getImportPageData(org, restaurantId));
+  const uiLocale = isLocale(locale) ? locale : defaultLocale;
   return (
     <ImportWizard
-      restaurantId={restaurant.id}
-      currency={restaurant.currency}
-      menuHref={`/app/${org}/r/${restaurant.id}/menu`}
+      source={{
+        kind: "live",
+        orgSlug: org,
+        restaurantId: data.restaurant.id,
+        menus: data.menus.map((menu) => ({ id: menu.id, name: localize(menu.name, uiLocale) })),
+        initialJob: data.openJob,
+        aiAvailable: data.aiAvailable,
+      }}
+      currency={data.restaurant.currency}
+      menuHref={`/app/${org}/r/${data.restaurant.id}/menu`}
     />
   );
 }

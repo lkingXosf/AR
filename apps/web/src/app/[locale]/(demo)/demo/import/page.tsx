@@ -11,7 +11,7 @@ export default async function DemoImportPage() {
     <>
       <PageHeader title={t("import")} description={tImport("description")} />
       <ImportWizard
-        restaurantId={DEMO_MENU.restaurant.id}
+        source={{ kind: "demo", restaurantId: DEMO_MENU.restaurant.id }}
         currency={DEMO_MENU.restaurant.currency}
         menuHref="/demo/menu"
       />

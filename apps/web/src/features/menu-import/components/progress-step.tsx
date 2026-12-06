@@ -11,7 +11,16 @@ import type { ImportStatus, MenuImportJob } from "../types";
 const STEPS: ImportStatus[] = ["pending", "reading", "extracting", "translating"];
 
 /** Étape 2 : suivi de l'analyse (statut rafraîchi automatiquement par l'assistant). */
-export function ProgressStep({ job, onRetry }: { job: MenuImportJob; onRetry: () => void }) {
+export function ProgressStep({
+  job,
+  errorText,
+  onRetry,
+}: {
+  job: MenuImportJob;
+  /** Raison traduite de l'échec. */
+  errorText: string;
+  onRetry: () => void;
+}) {
   const t = useTranslations("menuImport");
 
   if (job.status === "failed") {
@@ -19,7 +28,7 @@ export function ProgressStep({ job, onRetry }: { job: MenuImportJob; onRetry: ()
       <div className="flex flex-col items-center gap-4 rounded-2xl border bg-card px-6 py-16 text-center">
         <AlertTriangleIcon className="size-8 text-destructive" />
         <p className="font-medium">{t("status.failed")}</p>
-        {job.error && <p className="text-sm text-muted-foreground">{job.error}</p>}
+        {job.error && <p className="max-w-md text-sm text-muted-foreground">{errorText}</p>}
         <Button onClick={onRetry}>{t("retry")}</Button>
       </div>
     );

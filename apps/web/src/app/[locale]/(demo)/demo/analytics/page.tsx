@@ -18,7 +18,7 @@ export default async function DemoAnalyticsPage() {
   return (
     <>
       <PageHeader title={t("analytics")} description={tAnalytics("description")} />
-      <AnalyticsDashboard dishes={dishes} />
+      <AnalyticsDashboard source={{ kind: "demo", dishes }} />
     </>
   );
 }

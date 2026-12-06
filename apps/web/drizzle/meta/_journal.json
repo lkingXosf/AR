@@ -29,6 +29,13 @@
       "when": 1796564472505,
       "tag": "0003_dish_models",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796564755865,
+      "tag": "0004_menu_events",
+      "breakpoints": true
     }
   ]
 }

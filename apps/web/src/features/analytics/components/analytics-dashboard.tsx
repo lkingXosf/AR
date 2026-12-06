@@ -11,9 +11,10 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useRouter } from "@/i18n/navigation";
 
 import { sampleAnalytics } from "../sample";
-import { ANALYTICS_RANGES, type AnalyticsRange } from "../types";
+import { ANALYTICS_RANGES, type AnalyticsRange, type RestaurantAnalytics } from "../types";
 
 const noSubscribe = () => () => {};
 /** Date du jour (AAAA-MM-JJ) côté navigateur ; null pendant le rendu serveur / pré-rendu. */
@@ -22,19 +23,35 @@ const todayOnServer = () => null;
 
 /**
  * Tableau de statistiques : chiffres clés, vues du menu par jour, plats les plus vus en AR.
- * TODO(analytics) : remplacer les données d'exemple par la query de la plateforme
- * (agrégats des événements menu_view / dish_view / ar_open).
+ * Deux sources : live (agrégats des événements menu_view / dish_view / ar_open, calculés
+ * côté serveur ; la période est dans l'URL ?range=) ou démo (données d'exemple).
  */
-export function AnalyticsDashboard({ dishes }: { dishes: { id: string; name: string }[] }) {
+export type AnalyticsSource =
+  | { kind: "demo"; dishes: { id: string; name: string }[] }
+  | { kind: "live"; data: RestaurantAnalytics; basePath: string };
+
+export function AnalyticsDashboard({ source }: { source: AnalyticsSource }) {
   const t = useTranslations("analytics");
   const format = useFormatter();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
-  // Calculé dans le navigateur : la date du jour n'est pas lue pendant le pré-rendu.
+  const router = useRouter();
+  const [demoRange, setDemoRange] = useState<AnalyticsRange>("30d");
+  const range = source.kind === "live" ? source.data.range : demoRange;
+  const demoDishes = source.kind === "demo" ? source.dishes : null;
+  // Démo : calculée dans le navigateur (la date du jour n'est pas lue pendant le pré-rendu).
   const today = useSyncExternalStore(noSubscribe, todayOnClient, todayOnServer);
-  const data = useMemo(
-    () => (today ? sampleAnalytics(range, new Date(`${today}T12:00:00`), dishes) : null),
-    [today, range, dishes],
+  const demoData = useMemo(
+    () =>
+      demoDishes && today
+        ? sampleAnalytics(demoRange, new Date(`${today}T12:00:00`), demoDishes)
+        : null,
+    [today, demoRange, demoDishes],
   );
+  const data = source.kind === "live" ? source.data : demoData;
+
+  function changeRange(next: AnalyticsRange) {
+    if (source.kind === "live") router.push({ pathname: source.basePath, query: { range: next } });
+    else setDemoRange(next);
+  }
 
   const compact = (value: number) => format.number(value, { notation: "compact" });
   const full = (value: number) => format.number(value);
@@ -53,13 +70,15 @@ export function AnalyticsDashboard({ dishes }: { dishes: { id: string; name: str
 
   return (
     <div className="space-y-6">
-      <p className="flex items-start gap-2 rounded-lg border border-dashed bg-secondary/50 px-4 py-3 text-sm text-muted-foreground">
-        <InfoIcon className="mt-0.5 size-4 shrink-0" />
-        {t("demoNotice")}
-      </p>
+      {source.kind === "demo" && (
+        <p className="flex items-start gap-2 rounded-lg border border-dashed bg-secondary/50 px-4 py-3 text-sm text-muted-foreground">
+          <InfoIcon className="mt-0.5 size-4 shrink-0" />
+          {t("demoNotice")}
+        </p>
+      )}
 
       {/* Filtre de période : une seule ligne, au-dessus de tous les graphiques. */}
-      <Tabs value={range} onValueChange={(value) => setRange(value as AnalyticsRange)}>
+      <Tabs value={range} onValueChange={(value) => changeRange(value as AnalyticsRange)}>
         <TabsList aria-label={t("range")}>
           {ANALYTICS_RANGES.map((item) => (
             <TabsTrigger key={item} value={item}>

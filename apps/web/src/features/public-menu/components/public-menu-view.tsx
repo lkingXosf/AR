@@ -6,6 +6,7 @@ import type { PublicMenu } from "../types";
 import { buildMenuView, type DishView } from "../view-model";
 
 import { DishDialogHost } from "./dish-dialog";
+import { LanguageMenu } from "./language-menu";
 import { menuFontVariables } from "./fonts";
 import styles from "./menu.module.css";
 import { MenuNav } from "./menu-nav";
@@ -24,25 +25,40 @@ export function PublicMenuView({ menu, locale }: Readonly<{ menu: PublicMenu; lo
     view.categories.flatMap((category) => category.dishes).map((dish) => [dish.id, dish]),
   );
   const showMenuNames = view.sections.length > 1;
-  const languages = (
-    <LanguageSwitcher
-      slug={menu.restaurant.slug}
-      current={view.locale}
-      locales={menuLocales(menu)}
-      label={strings.languages}
-    />
-  );
+  const locales = menuLocales(menu);
+  // Téléphone : bouton compact + bottom sheet (dans l'en-tête et dans la barre réduite).
+  const languageMenu =
+    locales.length > 1 ? (
+      <LanguageMenu
+        current={view.locale}
+        title={strings.languages}
+        closeLabel={strings.close}
+        items={locales.map((locale) => ({
+          locale,
+          href: `/${locale}/m/${menu.restaurant.slug}`,
+          label: MENU_STRINGS[locale].languageName,
+        }))}
+      />
+    ) : null;
 
   return (
     <div className={`${styles.root} ${menuFontVariables}`} dir={dir} lang={view.locale}>
       <header className={styles.masthead}>
-        <div>
+        <div className={styles.mastheadText}>
           <p className={styles.eyebrow}>{strings.menuLabel}</p>
           <h1 id={TITLE_ID} className={styles.title}>
             {view.restaurantName}
           </h1>
         </div>
-        <div className={styles.headerLanguages}>{languages}</div>
+        {languageMenu}
+        <div className={styles.headerLanguages}>
+          <LanguageSwitcher
+            slug={menu.restaurant.slug}
+            current={view.locale}
+            locales={locales}
+            label={strings.languages}
+          />
+        </div>
       </header>
 
       {view.categories.length > 0 && (
@@ -55,6 +71,7 @@ export function PublicMenuView({ menu, locale }: Readonly<{ menu: PublicMenu; lo
           restaurantName={view.restaurantName}
           heading={strings.categories}
           titleId={TITLE_ID}
+          actions={languageMenu}
         />
       )}
 
@@ -100,8 +117,6 @@ export function PublicMenuView({ menu, locale }: Readonly<{ menu: PublicMenu; lo
           ))}
         </main>
       </DishDialogHost>
-
-      {menuLocales(menu).length > 1 && <div className={styles.dock}>{languages}</div>}
     </div>
   );
 }
@@ -120,10 +135,9 @@ function DishCard({ dish, soldOutLabel }: Readonly<{ dish: DishView; soldOutLabe
               aria-haspopup="dialog"
               lang={dish.name.lang}
             >
-              {dish.name.value}
+              <span className={styles.dishName}>{dish.name.value}</span>
             </button>
           </h3>
-          <span className={styles.leader} aria-hidden="true" />
           <span className={styles.price}>{dish.price}</span>
         </div>
         {dish.description && (
@@ -139,7 +153,7 @@ function DishCard({ dish, soldOutLabel }: Readonly<{ dish: DishView; soldOutLabe
             src={dish.imageUrl}
             alt={dish.imageAlt}
             fill
-            sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 96px"
+            sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 88px"
           />
         </div>
       )}

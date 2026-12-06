@@ -117,7 +117,7 @@ describe("rendu dans les 3 langues", () => {
     expect(html).toContain("المقبلات");
     expect(html).toMatch(/25 د\.م\./);
     // « Salade marocaine » n'a pas de version arabe : affichée en français, balisée comme telle.
-    expect(html).toMatch(/lang="fr"[^>]*>Salade marocaine</);
+    expect(html).toMatch(/lang="fr"[^>]*><span[^>]*>Salade marocaine</);
   });
 
   it("sélecteur des langues activées, langue courante marquée", () => {
@@ -126,6 +126,13 @@ describe("rendu dans les 3 langues", () => {
       expect(html).toContain(`href="/${locale}/m/atlas-marrakech"`);
     }
     expect(html).toMatch(/aria-current="true"[^>]*>العربية</);
+  });
+
+  it("téléphone : bouton compact des langues (code de langue), libellé complet pour les lecteurs d'écran", () => {
+    const html = render("fr");
+    expect(html).toMatch(/aria-label="Langue : Français"[^>]*>[\s\S]*?>FR</);
+    // Plus de barre de langues fixe en bas d'écran.
+    expect(html).not.toContain("dock");
   });
 });
 
@@ -150,7 +157,7 @@ describe("plats", () => {
 
   it("chaque plat s'ouvre par un bouton (dialog), aucune action AR affichée", () => {
     const html = render("fr");
-    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(3);
+    expect(html.match(/<button[^>]*data-dish-id=/g)).toHaveLength(3);
     expect(html).not.toMatch(/Voir en AR/i);
   });
 });

@@ -1,10 +1,11 @@
 /*
  * Menu public (QR code). Une seule structure HTML, trois présentations choisies par CSS
  * d'après la taille ET le mode de saisie, jamais d'après le user-agent :
- *  - téléphone (< 640 px) : en-tête qui se réduit, onglets collants défilants, cartes en liste,
- *    fiche en bottom sheet plein écran, langues en bas d'écran (zone du pouce) ;
- *  - tablette (>= 640 px) : grille 2 colonnes, fiche en panneau latéral ; en largeur
- *    (>= 1024 px) : catégories en colonne latérale, grille 3 colonnes ;
+ *  - téléphone (< 640 px) : en-tête qui se réduit, onglets collants défilants, cartes en liste
+ *    (vignette carrée), fiche en bottom sheet à la hauteur du contenu, langues dans une petite
+ *    bottom sheet ouverte depuis l'en-tête ;
+ *  - tablette (>= 640 px) : grille 2 colonnes (photos 3:2), fiche en panneau latéral ; en
+ *    largeur (>= 1024 px) : catégories en colonne latérale, grille 3 colonnes ;
  *  - ordinateur (>= 1024 px, pointeur fin et survol) : page centrée, navigation latérale fixe,
  *    fiche en fenêtre modale centrée.
  * Propriétés logiques partout (start / end) : l'arabe s'affiche de droite à gauche sans règle
@@ -39,7 +40,7 @@
   line-height: 22px;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  padding-block-end: calc(var(--touch) + 24px + env(safe-area-inset-bottom));
+  padding-block-end: calc(24px + env(safe-area-inset-bottom));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -78,7 +79,8 @@
 }
 
 .root[dir="rtl"] .tab,
-.root[dir="rtl"] .language {
+.root[dir="rtl"] .language,
+.root[dir="rtl"] .languageOption {
   font-size: 16px;
 }
 
@@ -115,7 +117,11 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  padding: calc(24px + env(safe-area-inset-top)) 20px 12px;
+  padding: calc(24px + env(safe-area-inset-top)) 16px 12px 20px;
+}
+
+.mastheadText {
+  min-inline-size: 0;
 }
 
 .eyebrow {
@@ -132,6 +138,7 @@
   line-height: 36px;
   font-weight: 500;
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
 /* --- Navigation des catégories ------------------------------------------------------ */
@@ -145,26 +152,42 @@
   padding-block-start: env(safe-area-inset-top);
 }
 
-/* Nom du restaurant compact : apparaît quand le grand titre a quitté l'écran. */
-.navTitle {
-  display: block;
+/* Barre réduite : nom du restaurant et langue, quand le grand titre a quitté l'écran. */
+.navBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   overflow: hidden;
   max-block-size: 0;
   opacity: 0;
-  padding-inline: 20px;
+  padding-inline: 20px 16px;
+}
+
+/* La barre s'ouvre en glissant seulement si le mouvement n'est pas réduit. */
+@media (prefers-reduced-motion: no-preference) {
+  .navBar {
+    transition:
+      max-block-size var(--enter) var(--ease),
+      opacity var(--fast) var(--ease);
+  }
+}
+
+.nav[data-condensed="true"] .navBar {
+  max-block-size: 60px;
+  opacity: 1;
+  padding-block-start: 8px;
+}
+
+.navTitle {
+  min-inline-size: 0;
+  overflow: hidden;
   font-family: var(--menu-font-display), var(--menu-font-arabic), Georgia, serif;
   font-size: 17px;
   line-height: 24px;
   font-weight: 500;
-  transition:
-    max-block-size var(--enter) var(--ease),
-    opacity var(--fast) var(--ease);
-}
-
-.nav[data-condensed="true"] .navTitle {
-  max-block-size: 36px;
-  opacity: 1;
-  padding-block-start: 8px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .navHeading {
@@ -270,13 +293,15 @@
 /* --- Carte d'un plat ----------------------------------------------------------------- */
 
 .card {
+  --card-bg: var(--card);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  box-sizing: border-box;
   block-size: 100%;
   padding: 16px;
-  background: var(--card);
+  background-color: var(--card-bg);
   border: 1px solid var(--line);
   border-radius: 14px;
   transition:
@@ -285,7 +310,7 @@
 }
 
 .card:has(.media) {
-  grid-template-columns: minmax(0, 1fr) 96px;
+  grid-template-columns: minmax(0, 1fr) 88px;
 }
 
 .card:has(.dishButton:focus-visible) {
@@ -299,7 +324,7 @@
 
 @media (hover: hover) {
   .card:hover {
-    background: var(--raised);
+    --card-bg: var(--raised);
   }
 }
 
@@ -310,14 +335,27 @@
   min-inline-size: 0;
 }
 
+/*
+ * Nom et prix. Le nom occupe toute la largeur du bloc texte ; le prix se place en face de lui
+ * seulement si le nom tient sur une ligne avec lui, sinon il passe sur sa propre ligne.
+ * Signature : points de conduite entre le nom et le prix, comme sur une carte imprimée. Ils
+ * partent du prix vers le début de ligne et sont masqués par le fond du nom : on ne les voit
+ * qu'entre les deux. Sur une ligne seule, le prix est en début de ligne et ses points sortent
+ * du bloc (coupés) : aucune ligne de points sans nom en face.
+ */
 .dishRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
+  justify-content: space-between;
+  column-gap: 12px;
+  row-gap: 2px;
+  overflow: hidden;
 }
 
 .dishTitle {
   min-inline-size: 0;
+  max-inline-size: 100%;
   margin: 0;
   font-size: 16px;
   line-height: 22px;
@@ -328,7 +366,6 @@
 .dishButton {
   all: unset;
   cursor: pointer;
-  min-inline-size: 0;
   overflow-wrap: anywhere;
 }
 
@@ -336,27 +373,42 @@
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 2;
   border-radius: inherit;
+}
+
+/*
+ * Texte du nom sur le fond de la carte : couvre les points du prix. Positionné à l'intérieur
+ * du bouton, il ne change pas la zone cliquable (calculée par rapport à la carte).
+ */
+.dishName {
+  position: relative;
+  z-index: 1;
+  padding-inline-end: 6px;
+  background-color: var(--card-bg);
+  transition: background-color var(--fast) var(--ease);
 }
 
 .card .dishButton:focus-visible {
   outline: none;
 }
 
-/* Signature : points de conduite entre le nom et le prix, comme sur une carte imprimée. */
-.leader {
-  flex: 1 1 16px;
-  min-inline-size: 16px;
-  border-block-end: 1px dotted var(--muted);
-  transform: translateY(-4px);
-}
-
 .price {
+  position: relative;
   flex: none;
   font-size: 15px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.price::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: calc(100% + 6px);
+  inset-block-end: 0.3em;
+  inline-size: 100vw;
+  border-block-end: 1px dotted var(--muted);
 }
 
 .description {
@@ -387,8 +439,8 @@
 .media {
   position: relative;
   overflow: hidden;
-  inline-size: 96px;
-  block-size: 96px;
+  inline-size: 88px;
+  block-size: 88px;
   border-radius: 10px;
   background: var(--raised);
 }
@@ -410,6 +462,7 @@
 
 /* --- Langues --------------------------------------------------------------------------- */
 
+/* Tablette et ordinateur : sélecteur segmenté dans l'en-tête. */
 .languages {
   display: flex;
   gap: 4px;
@@ -447,47 +500,111 @@
   box-shadow: 0 1px 2px rgb(31 27 22 / 0.08);
 }
 
-/* Téléphone : les langues en bas, à portée du pouce. */
-.dock {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: 20;
-  display: flex;
-  justify-content: center;
-  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
-  background: var(--card);
-  border-block-start: 1px solid var(--line);
-}
-
-.dock .languages {
-  inline-size: 100%;
-  max-inline-size: 420px;
-}
-
-.dock .languages li {
-  flex: 1;
-}
-
-.dock .language {
-  flex: 1;
-  min-block-size: var(--touch);
-}
-
 .headerLanguages {
   display: none;
 }
 
-/* --- Fiche du plat (dialog) ------------------------------------------------------------- */
+/* Téléphone : bouton compact (code de langue) qui ouvre une petite bottom sheet. */
+.languageButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  box-sizing: border-box;
+  min-inline-size: var(--touch);
+  min-block-size: var(--touch);
+  padding-inline: 12px;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
 
+.languageButton svg {
+  color: var(--text-2);
+}
+
+.languageSheet {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  color: var(--text);
+  background: var(--card);
+  border: 0;
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+  box-shadow: var(--shadow-float);
+}
+
+.languageSheet::backdrop {
+  background: var(--backdrop);
+}
+
+.languageSheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline-start: 8px;
+}
+
+.languageSheetTitle {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.languageList {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.languageOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 52px;
+  padding-inline: 16px;
+  color: var(--text);
+  background: var(--bg);
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.languageOption[aria-current="true"] {
+  color: var(--accent);
+  background: var(--raised);
+}
+
+/* --- Fiches (dialogs) --------------------------------------------------------------------- */
+
+/* Téléphone : bottom sheet à la hauteur du contenu, entre 50 % et 92 % de l'écran. */
 .sheet {
   position: fixed;
   inset: auto 0 0;
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: none;
-  block-size: calc(100dvh - max(24px, env(safe-area-inset-top)));
-  max-block-size: none;
+  block-size: auto;
+  min-block-size: 50dvh;
+  max-block-size: 92dvh;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -499,12 +616,18 @@
   box-shadow: var(--shadow-float);
 }
 
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 .sheet::backdrop {
   background: var(--backdrop);
 }
 
 .sheetGrab {
   display: flex;
+  flex: none;
   justify-content: center;
   padding-block: 10px 6px;
   touch-action: none;
@@ -515,12 +638,12 @@
   inline-size: 40px;
   block-size: 4px;
   border-radius: 2px;
-  background: var(--line);
   background: color-mix(in srgb, var(--text) 20%, transparent);
 }
 
 .sheetScroll {
-  block-size: calc(100% - 20px);
+  flex: 1 1 auto;
+  min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-block-end: calc(24px + env(safe-area-inset-bottom));
@@ -532,7 +655,7 @@
 
 .sheetMedia {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   background: var(--raised);
 }
 
@@ -550,6 +673,11 @@
   flex-direction: column;
   gap: 12px;
   padding: 20px 20px 8px;
+}
+
+/* Sans photo : le titre laisse la place au bouton « Fermer ». */
+.sheet[data-has-media="false"] .sheetText {
+  padding-block-start: 48px;
 }
 
 .sheetTitle {
@@ -582,12 +710,10 @@
 }
 
 .close {
-  position: absolute;
-  inset-block-start: 12px;
-  inset-inline-end: 12px;
-  z-index: 1;
   display: grid;
   place-items: center;
+  flex: none;
+  box-sizing: border-box;
   inline-size: var(--touch);
   block-size: var(--touch);
   padding: 0;
@@ -599,6 +725,13 @@
   transition: background-color var(--fast) var(--ease);
 }
 
+.sheet .close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+}
+
 @media (hover: hover) {
   .close:hover {
     background: var(--raised);
@@ -606,7 +739,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sheet {
+  .sheet,
+  .languageSheet {
     transition:
       transform var(--enter) var(--ease),
       opacity var(--enter) var(--ease),
@@ -614,12 +748,14 @@
       display var(--enter) allow-discrete;
   }
 
-  .sheet[open] {
+  .sheet[open],
+  .languageSheet[open] {
     transform: none;
   }
 
   @starting-style {
-    .sheet[open] {
+    .sheet[open],
+    .languageSheet[open] {
       transform: translateY(100%);
     }
   }
@@ -640,7 +776,7 @@
   }
 
   .masthead {
-    padding: calc(40px + env(safe-area-inset-top)) var(--gutter) 20px;
+    padding: calc(32px + env(safe-area-inset-top)) var(--gutter) 16px;
   }
 
   .title {
@@ -652,7 +788,7 @@
     display: block;
   }
 
-  .dock {
+  .languageButton {
     display: none;
   }
 
@@ -660,40 +796,43 @@
     padding-inline: calc(var(--gutter) - 12px);
   }
 
-  .nav .navTitle {
+  .navBar {
     padding-inline: var(--gutter);
   }
 
-  /* Hauteur naturelle : une carte sans photo n'est pas étirée à côté d'une carte avec photo. */
+  /* Rangées de même hauteur : chaque carte s'étire, son prix reste aligné en haut du texte. */
   .dishes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
     gap: 16px;
   }
 
-  /* En grille : photo en haut de la carte, pleine largeur. */
   .card,
   .card:has(.media) {
     grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+    grid-template-rows: auto 1fr;
     gap: 0;
     padding: 0;
     overflow: hidden;
+  }
+
+  .card:not(:has(.media)) {
+    grid-template-rows: 1fr;
   }
 
   .card .cardBody {
     padding: 16px;
   }
 
+  /* Photo 3:2 pleine largeur en haut de la carte (5 à 6 plats visibles par écran). */
   .card .media {
     order: -1;
     inline-size: 100%;
     block-size: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 2;
     border-radius: 0;
   }
 
-  /* Sans photo : le nom prend la place, la description respire davantage. */
+  /* Sans photo : le nom en serif, la description gagne des lignes. */
   .card:not(:has(.media)) .cardBody {
     padding-block: 20px;
   }
@@ -705,8 +844,8 @@
   }
 
   .card:not(:has(.media)) .description {
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
   }
 
   /* Fiche : panneau latéral côté fin de ligne. */
@@ -716,6 +855,8 @@
     inset-inline-end: 0;
     inline-size: min(440px, 100%);
     block-size: 100dvh;
+    min-block-size: 0;
+    max-block-size: none;
     border-radius: 0;
   }
 
@@ -723,8 +864,8 @@
     display: none;
   }
 
-  .sheetScroll {
-    block-size: 100%;
+  .sheetMedia {
+    aspect-ratio: 4 / 3;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -768,8 +909,8 @@
     border: 0;
   }
 
-  .navTitle,
-  .nav[data-condensed="true"] .navTitle {
+  .navBar,
+  .nav[data-condensed="true"] .navBar {
     display: none;
   }
 
@@ -851,8 +992,6 @@
   }
 
   .sheetScroll {
-    block-size: auto;
-    max-block-size: calc(100dvh - 64px);
     padding-block-end: 0;
   }
 
@@ -869,7 +1008,8 @@
     inline-size: min(560px, calc(100vw - 64px));
   }
 
-  .sheetText {
+  .sheetText,
+  .sheet[data-has-media="false"] .sheetText {
     padding: 56px 32px 32px;
   }
 

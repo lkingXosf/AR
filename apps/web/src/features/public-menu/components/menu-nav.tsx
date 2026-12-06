@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import styles from "./menu.module.css";
 
@@ -17,12 +17,15 @@ export function MenuNav({
   restaurantName,
   heading,
   titleId,
+  actions,
 }: Readonly<{
   items: MenuNavItem[];
   restaurantName: string;
   heading: string;
   /** id du grand titre de l'en-tête, observé pour réduire la barre. */
   titleId: string;
+  /** Contenu de la barre réduite, côté fin (ex. bouton des langues au téléphone). */
+  actions?: ReactNode;
 }>) {
   const [active, setActive] = useState(items[0]?.anchor ?? "");
   const [condensed, setCondensed] = useState(false);
@@ -75,9 +78,13 @@ export function MenuNav({
 
   return (
     <nav className={styles.nav} aria-labelledby="menu-nav-heading" data-condensed={condensed}>
-      <span className={styles.navTitle} aria-hidden="true">
-        {restaurantName}
-      </span>
+      <div className={styles.navBar}>
+        <span className={styles.navTitle} aria-hidden="true">
+          {restaurantName}
+        </span>
+        {/* Barre masquée tant que le grand titre est visible : rien à atteindre au clavier. */}
+        <div inert={!condensed}>{actions}</div>
+      </div>
       <h2 id="menu-nav-heading" className={styles.navHeading}>
         {heading}
       </h2>

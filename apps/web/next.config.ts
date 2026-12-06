@@ -89,8 +89,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // forbidden() (page 403 du back-office, voir app/[locale]/forbidden.tsx).
     authInterrupts: true,
-    // Uploads par server action : photos des plats (5 Mo), modèles .glb (15 Mo), imports de
-    // menus (10 Mo). Les actions revalident chacune leur propre limite, plus stricte.
+    // Uploads par server action : photos des plats (5 Mo, DISH_IMAGE_MAX_BYTES), modèles .glb
+    // (15 Mo), imports de menus (10 Mo), + marge pour l’enveloppe multipart. Chaque action
+    // revalide sa propre limite, plus stricte. Next refuse tout corps plus gros AVANT de le lire.
     serverActions: { bodySizeLimit: "16mb" },
     // Le proxy (src/proxy.ts) met le corps des requêtes en mémoire : même plafond.
     proxyClientMaxBodySize: "16mb",

@@ -29,7 +29,8 @@ export type DishFormValues = LocalizedValues & {
   price: number;
   tags: DishTag[];
   isAvailable: boolean;
-  photo: { key: string | null; url: string | null };
+  /** file : nouvelle photo choisie (envoyée à l'enregistrement) ; url : aperçu affiché. */
+  photo: { file: File | null; url: string | null };
 };
 
 type DishDialogProps = {
@@ -42,7 +43,6 @@ type DishDialogProps = {
   /** Afficher le choix des étiquettes (pas encore stockées en base hors démo). */
   showTags: boolean;
   onSubmit: (values: DishFormValues) => Promise<boolean>;
-  onUploadPhoto: (file: File) => Promise<{ key: string; url: string } | string>;
 };
 
 export function DishDialog(props: DishDialogProps) {
@@ -66,7 +66,6 @@ function DishForm({
   currency,
   showTags,
   onSubmit,
-  onUploadPhoto,
   onOpenChange,
 }: DishDialogProps) {
   const t = useTranslations("menuEditor");
@@ -78,7 +77,7 @@ function DishForm({
     description: dish?.description ?? {},
     tags: dish?.tags ?? [],
     isAvailable: dish?.isAvailable ?? true,
-    photo: { key: null, url: dish?.photoUrl ?? null },
+    photo: { file: null, url: dish?.photoUrl ?? null },
   });
   const [priceInput, setPriceInput] = useState(dish ? priceToInput(dish.price) : "");
   const [errors, setErrors] = useState<{ name?: string; price?: string }>({});
@@ -178,13 +177,13 @@ function DishForm({
         <Label>{t("photo")}</Label>
         <PhotoField
           url={values.photo.url}
-          onRemove={() => setValues({ ...values, photo: { key: null, url: null } })}
-          onUpload={async (file) => {
-            const result = await onUploadPhoto(file);
-            if (typeof result === "string") return result;
-            setValues((current) => ({ ...current, photo: result }));
-            return null;
-          }}
+          onRemove={() => setValues({ ...values, photo: { file: null, url: null } })}
+          onSelect={(file) =>
+            setValues((current) => ({
+              ...current,
+              photo: { file, url: URL.createObjectURL(file) },
+            }))
+          }
         />
       </div>
 

@@ -77,11 +77,8 @@ export function MenuEditor({
   const orgSlug = source.kind === "live" ? source.orgSlug : null;
   const menuId = source.kind === "live" ? source.menuId : null;
   const api: MenuApi = useMemo(
-    () =>
-      orgSlug && menuId
-        ? createServerMenuApi({ orgSlug, restaurantId: restaurant.id, menuId })
-        : createMockMenuApi(),
-    [orgSlug, menuId, restaurant.id],
+    () => (orgSlug && menuId ? createServerMenuApi({ orgSlug, menuId }) : createMockMenuApi()),
+    [orgSlug, menuId],
   );
 
   const [categories, setCategories] = useState<Category[]>(() =>
@@ -172,36 +169,38 @@ export function MenuEditor({
           api.updateDish(
             editing.id,
             fields,
-            // Nouvelle photo envoyée, photo retirée, ou inchangée (undefined).
-            photo.key !== null
-              ? { key: photo.key }
+            // Nouvelle photo, photo retirée, ou inchangée (undefined).
+            photo.file
+              ? { file: photo.file }
               : photo.url === null && editing.photoUrl !== null
-                ? { key: null }
+                ? { remove: true }
                 : undefined,
           ),
         t("saved"),
       );
     }
     const categoryId = dishDialog.categoryId!;
-    const result = await api.createDish(categoryId, fields, { key: photo.key });
+    const result = await api.createDish(categoryId, fields, photo.file);
     if (!result.ok) {
       toast.error(errorMessage(result.error));
       return false;
     }
+    const { photoError, ...created } = result.data;
     setCategories(
       mapCategory(categoryId, (category) => ({
         ...category,
         dishes: [
           ...category.dishes,
           {
-            ...result.data,
-            photoUrl: result.data.photoUrl ?? photo.url,
+            ...created,
+            photoUrl: created.photoUrl ?? (photoError ? null : photo.url),
             position: category.dishes.length,
           },
         ],
       })),
     );
-    toast.success(t("saved"));
+    if (photoError) toast.error(`${t("photoNotSaved")} ${errorMessage(photoError)}`);
+    else toast.success(t("saved"));
     return true;
   }
 
@@ -223,11 +222,6 @@ export function MenuEditor({
       mapDish(dish.id, (current) => ({ ...current, isAvailable })),
       () => api.setDishAvailability(dish.id, isAvailable),
     );
-  }
-
-  async function uploadPhoto(file: File) {
-    const result = await api.uploadDishPhoto(file);
-    return result.ok ? result.data : errorMessage(result.error);
   }
 
   // --- Suppression ----------------------------------------------------------------------
@@ -379,7 +373,6 @@ export function MenuEditor({
         currency={restaurant.currency}
         showTags={api.capabilities.tags}
         onSubmit={saveDish}
-        onUploadPhoto={uploadPhoto}
       />
       <ConfirmDelete
         open={toDelete !== null}

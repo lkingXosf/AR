@@ -35,7 +35,11 @@
     "UNKNOWN": "Une erreur est survenue. Réessayez.",
     "INVALID_ORDER": "L'ordre a changé entre-temps. Rechargez la page et réessayez.",
     "FILE_TOO_LARGE": "Le fichier est trop volumineux.",
-    "UNSUPPORTED_FILE": "Ce fichier n'est pas pris en charge."
+    "UNSUPPORTED_FILE": "Ce fichier n'est pas pris en charge.",
+    "UNSUPPORTED_IMAGE_TYPE": "Format d'image non pris en charge (JPEG, PNG ou WebP).",
+    "HEIC_NOT_SUPPORTED": "Les photos HEIC (iPhone) ne sont pas prises en charge : envoyez un JPEG.",
+    "IMAGE_TOO_LARGE": "Image trop grande (50 mégapixels maximum).",
+    "INVALID_IMAGE": "Image vide ou illisible."
   },
   "nav": {
     "features": "Fonctionnalités",
@@ -337,7 +341,8 @@
     "menuNameHint": "Vous pourrez ajouter les traductions ensuite.",
     "menuInactive": "Menu masqué sur le menu public",
     "firstMenuTitle": "Créez votre premier menu",
-    "firstMenuBody": "Un restaurant peut avoir plusieurs menus (midi, soir, boissons…). Chacun contient ses catégories et ses plats."
+    "firstMenuBody": "Un restaurant peut avoir plusieurs menus (midi, soir, boissons…). Chacun contient ses catégories et ses plats.",
+    "photoNotSaved": "Plat créé, mais la photo n'a pas été enregistrée :"
   },
   "demo": {
     "badge": "Démo",

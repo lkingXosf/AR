@@ -10,7 +10,7 @@
  *  - Filet de sécurité en base : les clés étrangères composites (parent_id, organization_id)
  *    refusent un enfant rattaché au parent d'une autre organisation.
  */
-import { and, asc, eq, inArray, max } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, max, type SQL } from "drizzle-orm";
 
 import { db } from "@/lib/db/client";
 import { categories, dishes, menus, type Category, type Dish, type Menu } from "@/lib/db/schema";
@@ -141,9 +141,15 @@ export async function updateMenu(ctx: TenantContext, input: UpdateMenuInput): Pr
 }
 
 /** Supprime le menu, ses catégories et ses plats (cascade en base). */
-export async function deleteMenu(ctx: TenantContext, menuId: string): Promise<void> {
+/**
+ * Supprime un menu (catégories et plats en cascade).
+ * @returns les clés des photos des plats supprimés, à effacer du stockage par l'appelant.
+ */
+export async function deleteMenu(ctx: TenantContext, menuId: string): Promise<string[]> {
   const menu = await getMenu(ctx, menuId);
+  const imageKeys = await dishImageKeys(ctx, eq(categories.menuId, menu.id));
   await db.delete(menus).where(and(tenantWhere(menus, ctx), eq(menus.id, menu.id)));
+  return imageKeys;
 }
 
 // --- Écritures : catégories ------------------------------------------------------------
@@ -182,11 +188,17 @@ export async function updateCategory(
 }
 
 /** Supprime la catégorie et ses plats (cascade en base). */
-export async function deleteCategory(ctx: TenantContext, categoryId: string): Promise<void> {
+/**
+ * Supprime une catégorie (plats en cascade).
+ * @returns les clés des photos des plats supprimés, à effacer du stockage par l'appelant.
+ */
+export async function deleteCategory(ctx: TenantContext, categoryId: string): Promise<string[]> {
   const category = await getCategory(ctx, categoryId);
+  const imageKeys = await dishImageKeys(ctx, eq(categories.id, category.id));
   await db
     .delete(categories)
     .where(and(tenantWhere(categories, ctx), eq(categories.id, category.id)));
+  return imageKeys;
 }
 
 // --- Écritures : plats -----------------------------------------------------------------
@@ -237,9 +249,84 @@ export async function setDishAvailability(
     .where(and(tenantWhere(dishes, ctx), eq(dishes.id, dish.id)));
 }
 
-export async function deleteDish(ctx: TenantContext, dishId: string): Promise<void> {
+/**
+ * Supprime un plat.
+ * @returns la clé de sa photo (0 ou 1 élément), à effacer du stockage par l'appelant.
+ */
+export async function deleteDish(ctx: TenantContext, dishId: string): Promise<string[]> {
   const dish = await getDish(ctx, dishId);
   await db.delete(dishes).where(and(tenantWhere(dishes, ctx), eq(dishes.id, dish.id)));
+  return dish.imageKey ? [dish.imageKey] : [];
+}
+
+// --- Photos des plats ------------------------------------------------------------------
+
+/** Clés des photos des plats de l'organisation dont la catégorie vérifie `condition`. */
+async function dishImageKeys(ctx: TenantContext, condition: SQL): Promise<string[]> {
+  const rows = await db
+    .select({ imageKey: dishes.imageKey })
+    .from(dishes)
+    .innerJoin(
+      categories,
+      and(
+        eq(categories.id, dishes.categoryId),
+        eq(categories.organizationId, dishes.organizationId),
+      ),
+    )
+    .where(and(tenantWhere(dishes, ctx), condition, isNotNull(dishes.imageKey)));
+  return rows.flatMap((row) => (row.imageKey ? [row.imageKey] : []));
+}
+
+/**
+ * Restaurant d'un plat de l'organisation (plat → catégorie → menu, même organisation à chaque
+ * étape), pour construire la clé de stockage de sa photo.
+ * @throws NotFoundError si le plat est absent ou d'une autre organisation.
+ */
+export async function getDishRestaurantId(ctx: TenantContext, dishId: string): Promise<string> {
+  const rows = await db
+    .select({ organizationId: dishes.organizationId, restaurantId: menus.restaurantId })
+    .from(dishes)
+    .innerJoin(
+      categories,
+      and(
+        eq(categories.id, dishes.categoryId),
+        eq(categories.organizationId, dishes.organizationId),
+      ),
+    )
+    .innerJoin(
+      menus,
+      and(eq(menus.id, categories.menuId), eq(menus.organizationId, categories.organizationId)),
+    )
+    .where(and(tenantWhere(dishes, ctx), eq(dishes.id, dishId)))
+    .limit(1);
+  return firstInTenant(rows, ctx, "Plat introuvable").restaurantId;
+}
+
+/**
+ * Remplace la photo d'un plat de l'organisation (null : la retire), de façon atomique
+ * (verrou de ligne) : deux envois simultanés ne peuvent pas perdre la trace d'un fichier.
+ * @returns la clé de la photo précédente (null s'il n'y en avait pas), à effacer par l'appelant.
+ * @throws NotFoundError si le plat est absent ou d'une autre organisation.
+ */
+export async function replaceDishImageKey(
+  ctx: TenantContext,
+  dishId: string,
+  imageKey: string | null,
+): Promise<string | null> {
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .select({ organizationId: dishes.organizationId, imageKey: dishes.imageKey })
+      .from(dishes)
+      .where(and(tenantWhere(dishes, ctx), eq(dishes.id, dishId)))
+      .limit(1)
+      .for("update");
+    const previous = firstInTenant(rows, ctx, "Plat introuvable").imageKey;
+    await tx
+      .update(dishes)
+      .set({ imageKey })
+      .where(and(tenantWhere(dishes, ctx), eq(dishes.id, dishId)));
+    return previous;
+  });
 }
 
 // --- Réordonnancement ------------------------------------------------------------------
@@ -310,39 +397,4 @@ export async function reorderDishes(
       .set({ position })
       .where(and(scope, eq(dishes.id, id))),
   );
-}
-
-// --- Photos des plats ------------------------------------------------------------------
-
-/**
- * Restaurant d'un plat (plat → catégorie → menu), chaque table filtrée par organisation.
- * Sert à ranger la photo sous {organizationId}/{restaurantId}/public/... et à vérifier
- * qu'une clé reçue appartient bien au restaurant du plat.
- */
-export async function getDishRestaurantId(ctx: TenantContext, dishId: string): Promise<string> {
-  const rows = await db
-    .select({ organizationId: dishes.organizationId, restaurantId: menus.restaurantId })
-    .from(dishes)
-    .innerJoin(categories, and(eq(categories.id, dishes.categoryId), tenantWhere(categories, ctx)))
-    .innerJoin(menus, and(eq(menus.id, categories.menuId), tenantWhere(menus, ctx)))
-    .where(and(tenantWhere(dishes, ctx), eq(dishes.id, dishId)))
-    .limit(1);
-  return firstInTenant(rows, ctx, "Plat introuvable").restaurantId;
-}
-
-/**
- * Remplace (ou retire, null) la photo d'un plat. Renvoie l'ancienne clé pour que l'appelant
- * supprime le fichier remplacé.
- */
-export async function setDishImageKey(
-  ctx: TenantContext,
-  dishId: string,
-  imageKey: string | null,
-): Promise<{ previousKey: string | null }> {
-  const dish = await getDish(ctx, dishId);
-  await db
-    .update(dishes)
-    .set({ imageKey })
-    .where(and(tenantWhere(dishes, ctx), eq(dishes.id, dish.id)));
-  return { previousKey: dish.imageKey };
 }

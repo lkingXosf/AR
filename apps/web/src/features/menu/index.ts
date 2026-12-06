@@ -7,6 +7,7 @@ export {
   deleteCategory,
   deleteDish,
   deleteMenu,
+  removeDishImage,
   reorderCategories,
   reorderDishes,
   reorderMenus,
@@ -14,7 +15,13 @@ export {
   updateCategory,
   updateDish,
   updateMenu,
+  uploadDishImage,
 } from "./actions";
+export {
+  DISH_IMAGE_MAX_BYTES,
+  DISH_IMAGE_MAX_INPUT_PIXELS,
+  DISH_IMAGE_MAX_SIDE,
+} from "./dish-image";
 export { getMenuWithItems, getRestaurantMenus } from "./queries";
 export {
   createCategorySchema,
@@ -25,6 +32,8 @@ export {
   updateCategorySchema,
   updateDishSchema,
   updateMenuSchema,
+  removeDishImageSchema,
+  uploadDishImageSchema,
 } from "./schemas";
 export type * from "./types";
 

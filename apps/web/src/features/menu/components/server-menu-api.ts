@@ -6,13 +6,22 @@ import {
   deleteCategory,
   deleteDish,
   reorderCategories,
+  removeDishImage,
   reorderDishes,
   setDishAvailability,
   updateCategory,
   updateDish,
+  uploadDishImage,
 } from "../actions";
 import type { EditorDish, MenuActionResult, MenuApi } from "../editor-types";
-import { setDishPhoto, uploadDishPhoto } from "../photo-actions";
+
+/** Envoie la photo d'un plat existant (uploadDishImage : contrôle des octets, WebP). */
+function sendPhoto(orgSlug: string, dishId: string, file: File) {
+  const form = new FormData();
+  form.set("dishId", dishId);
+  form.set("file", file);
+  return uploadDishImage(orgSlug, form);
+}
 
 /** Description vide -> null (la colonne efface la description). */
 const description = (text: LocalizedText) => (Object.keys(text).length > 0 ? text : null);
@@ -28,11 +37,9 @@ function done(result: { ok: true } | { ok: false; error: string }): MenuActionRe
  */
 export function createServerMenuApi({
   orgSlug,
-  restaurantId,
   menuId,
 }: {
   orgSlug: string;
-  restaurantId: string;
   menuId: string;
 }): MenuApi {
   return {
@@ -79,14 +86,13 @@ export function createServerMenuApi({
       });
       if (!result.ok) return result;
       let photoUrl: string | null = null;
-      if (photo.key) {
-        const attached = await setDishPhoto(orgSlug, {
-          dishId: result.data.id,
-          imageKey: photo.key,
-        });
-        if (attached.ok) photoUrl = attached.data.url;
+      let photoError: string | undefined;
+      if (photo) {
+        const sent = await sendPhoto(orgSlug, result.data.id, photo);
+        if (sent.ok) photoUrl = sent.data.imageUrl;
+        else photoError = sent.error;
       }
-      const dish: EditorDish = {
+      const dish: EditorDish & { photoError?: string } = {
         id: result.data.id,
         categoryId,
         ...fields,
@@ -94,11 +100,20 @@ export function createServerMenuApi({
         position: 0,
         photoUrl,
         model: null,
+        ...(photoError && { photoError }),
       };
       return { ok: true, data: dish };
     },
 
     async updateDish(dishId, fields, photo) {
+      // Photo d'abord : si elle est refusée, le plat reste inchangé.
+      if (photo && "file" in photo) {
+        const sent = await sendPhoto(orgSlug, dishId, photo.file);
+        if (!sent.ok) return done(sent);
+      } else if (photo) {
+        const removed = await removeDishImage(orgSlug, { dishId });
+        if (!removed.ok) return done(removed);
+      }
       const result = await updateDish(orgSlug, {
         dishId,
         name: fields.name,
@@ -106,8 +121,7 @@ export function createServerMenuApi({
         priceCents: fields.price,
         isAvailable: fields.isAvailable,
       });
-      if (!result.ok || photo === undefined) return done(result);
-      return done(await setDishPhoto(orgSlug, { dishId, imageKey: photo.key }));
+      return done(result);
     },
 
     async deleteDish(dishId) {
@@ -120,13 +134,6 @@ export function createServerMenuApi({
 
     async reorderDishes(categoryId, orderedIds) {
       return done(await reorderDishes(orgSlug, { categoryId, orderedIds }));
-    },
-
-    async uploadDishPhoto(file) {
-      const form = new FormData();
-      form.set("restaurantId", restaurantId);
-      form.set("file", file);
-      return uploadDishPhoto(orgSlug, form);
     },
   };
 }

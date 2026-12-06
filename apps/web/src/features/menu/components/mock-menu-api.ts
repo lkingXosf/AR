@@ -31,14 +31,15 @@ export function createMockMenuApi(): MenuApi {
       await delay(150);
       return { ok: true };
     },
-    async createDish(categoryId, fields) {
+    async createDish(categoryId, fields, photo) {
       await delay();
       const dish: EditorDish = {
         id: crypto.randomUUID(),
         categoryId,
         ...fields,
         position: Number.MAX_SAFE_INTEGER,
-        photoUrl: null,
+        // Aperçu local uniquement (la démo n'envoie rien au serveur).
+        photoUrl: photo ? URL.createObjectURL(photo) : null,
         model: null,
       };
       return { ok: true, data: dish };
@@ -58,11 +59,6 @@ export function createMockMenuApi(): MenuApi {
     async reorderDishes() {
       await delay(150);
       return { ok: true };
-    },
-    async uploadDishPhoto(file) {
-      await delay(400);
-      // Aperçu local uniquement (la démo n'envoie rien au serveur).
-      return { ok: true, data: { key: `demo/${file.name}`, url: URL.createObjectURL(file) } };
     },
   };
 }

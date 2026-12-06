@@ -90,6 +90,9 @@ export type DishFields = {
  *  - server-menu-api.ts : server actions de la plateforme (données réelles) ;
  *  - mock-menu-api.ts : démo, sans base de données.
  */
+/** Changement de photo d'un plat : nouvelle photo, photo retirée, ou inchangée (undefined). */
+export type PhotoChange = { file: File } | { remove: true } | undefined;
+
 export type MenuApi = {
   /** Fonctions disponibles (les champs non stockés en base sont masqués hors démo). */
   capabilities: { tags: boolean; categoryVisibility: boolean };
@@ -97,20 +100,18 @@ export type MenuApi = {
   updateCategory(categoryId: string, fields: CategoryFields): Promise<MenuActionResult>;
   deleteCategory(categoryId: string): Promise<MenuActionResult>;
   reorderCategories(orderedIds: string[]): Promise<MenuActionResult>;
+  /**
+   * Crée le plat puis envoie sa photo (si fournie). Le plat est créé même si la photo est
+   * refusée : le code d'erreur de la photo est alors renvoyé dans `photoError`.
+   */
   createDish(
     categoryId: string,
     fields: DishFields,
-    photo: { key: string | null },
-  ): Promise<MenuActionResult<EditorDish>>;
-  updateDish(
-    dishId: string,
-    fields: DishFields,
-    /** undefined : photo inchangée ; key null : photo retirée. */
-    photo: { key: string | null } | undefined,
-  ): Promise<MenuActionResult>;
+    photo: File | null,
+  ): Promise<MenuActionResult<EditorDish & { photoError?: string }>>;
+  /** La photo est traitée AVANT les champs : si elle est refusée, rien n'est modifié. */
+  updateDish(dishId: string, fields: DishFields, photo: PhotoChange): Promise<MenuActionResult>;
   deleteDish(dishId: string): Promise<MenuActionResult>;
   setDishAvailability(dishId: string, isAvailable: boolean): Promise<MenuActionResult>;
   reorderDishes(categoryId: string, orderedIds: string[]): Promise<MenuActionResult>;
-  /** Envoie une photo ; renvoie sa clé de stockage et une URL d'aperçu. */
-  uploadDishPhoto(file: File): Promise<MenuActionResult<{ key: string; url: string }>>;
 };

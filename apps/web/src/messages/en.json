@@ -35,7 +35,11 @@
     "UNKNOWN": "Something went wrong. Please try again.",
     "INVALID_ORDER": "The order changed in the meantime. Reload the page and try again.",
     "FILE_TOO_LARGE": "The file is too large.",
-    "UNSUPPORTED_FILE": "This file is not supported."
+    "UNSUPPORTED_FILE": "This file is not supported.",
+    "UNSUPPORTED_IMAGE_TYPE": "Unsupported image format (JPEG, PNG or WebP).",
+    "HEIC_NOT_SUPPORTED": "HEIC photos (iPhone) are not supported: please send a JPEG.",
+    "IMAGE_TOO_LARGE": "Image too large (50 megapixels max).",
+    "INVALID_IMAGE": "Empty or unreadable image."
   },
   "nav": {
     "features": "Features",
@@ -337,7 +341,8 @@
     "menuNameHint": "You can add translations afterwards.",
     "menuInactive": "Menu hidden from the public menu",
     "firstMenuTitle": "Create your first menu",
-    "firstMenuBody": "A restaurant can have several menus (lunch, dinner, drinks…). Each one holds its own categories and dishes."
+    "firstMenuBody": "A restaurant can have several menus (lunch, dinner, drinks…). Each one holds its own categories and dishes.",
+    "photoNotSaved": "Dish created, but the photo was not saved:"
   },
   "demo": {
     "badge": "Demo",

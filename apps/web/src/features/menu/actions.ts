@@ -10,6 +10,9 @@
  *  - manager (et owner) : créer, modifier, supprimer, réordonner menus, catégories et plats ;
  *  - staff : seulement marquer un plat disponible / épuisé (opération de service).
  *
+ * Photos : une suppression (plat, catégorie, menu) efface aussi les fichiers des plats
+ * concernés, APRÈS la suppression en base (au mieux : une erreur est journalisée).
+ *
  * Une ressource d'une autre organisation renvoie NOT_FOUND (existence non révélée).
  */
 import type { z } from "zod";
@@ -19,6 +22,8 @@ import type { Role, TenantContext } from "@/lib/db/tenant";
 import { checkQuota } from "@/features/billing";
 import { tenantAction } from "@/lib/tenant-action";
 
+import { DishImageError } from "./dish-image";
+import { deleteStoredFiles, removeStoredDishImage, storeDishImage } from "./dish-photos";
 import * as repository from "./repository";
 import {
   createCategorySchema,
@@ -27,6 +32,7 @@ import {
   deleteCategorySchema,
   deleteDishSchema,
   deleteMenuSchema,
+  removeDishImageSchema,
   reorderCategoriesSchema,
   reorderDishesSchema,
   reorderMenusSchema,
@@ -34,8 +40,9 @@ import {
   updateCategorySchema,
   updateDishSchema,
   updateMenuSchema,
+  uploadDishImageSchema,
 } from "./schemas";
-import type { CreateResult, MutationResult, ReorderResult } from "./types";
+import type { CreateResult, MutationResult, ReorderResult, UploadDishImageResult } from "./types";
 
 /**
  * tenantAction() (requireTenant → Zod → repository), avec en plus le cas propre au menu :
@@ -69,8 +76,8 @@ export async function updateMenu(orgSlug: string, input: unknown): Promise<Mutat
 }
 
 export async function deleteMenu(orgSlug: string, input: unknown): Promise<MutationResult> {
-  return handle(orgSlug, "manager", deleteMenuSchema, input, (ctx, data) =>
-    repository.deleteMenu(ctx, data.menuId),
+  return handle(orgSlug, "manager", deleteMenuSchema, input, async (ctx, data) =>
+    deleteStoredFiles(ctx, await repository.deleteMenu(ctx, data.menuId)),
   ) as Promise<MutationResult>;
 }
 
@@ -100,8 +107,8 @@ export async function updateCategory(orgSlug: string, input: unknown): Promise<M
 }
 
 export async function deleteCategory(orgSlug: string, input: unknown): Promise<MutationResult> {
-  return handle(orgSlug, "manager", deleteCategorySchema, input, (ctx, data) =>
-    repository.deleteCategory(ctx, data.categoryId),
+  return handle(orgSlug, "manager", deleteCategorySchema, input, async (ctx, data) =>
+    deleteStoredFiles(ctx, await repository.deleteCategory(ctx, data.categoryId)),
   ) as Promise<MutationResult>;
 }
 
@@ -134,8 +141,40 @@ export async function updateDish(orgSlug: string, input: unknown): Promise<Mutat
 }
 
 export async function deleteDish(orgSlug: string, input: unknown): Promise<MutationResult> {
-  return handle(orgSlug, "manager", deleteDishSchema, input, (ctx, data) =>
-    repository.deleteDish(ctx, data.dishId),
+  return handle(orgSlug, "manager", deleteDishSchema, input, async (ctx, data) =>
+    deleteStoredFiles(ctx, await repository.deleteDish(ctx, data.dishId)),
+  ) as Promise<MutationResult>;
+}
+
+// --- Photos des plats ------------------------------------------------------------------
+
+/**
+ * Envoie la photo d'un plat : FormData { dishId, file }. Manager minimum.
+ * Fichier contrôlé par ses octets puis ré-encodé en WebP (voir dish-image.ts).
+ * Codes d'erreur en plus des codes communs : voir UploadDishImageResult.
+ */
+export async function uploadDishImage(
+  orgSlug: string,
+  formData: FormData,
+): Promise<UploadDishImageResult> {
+  const input =
+    formData instanceof FormData
+      ? { dishId: formData.get("dishId"), file: formData.get("file") }
+      : null;
+  return tenantAction(orgSlug, "manager", uploadDishImageSchema, input, async (ctx, data) => {
+    try {
+      return ok(await storeDishImage(ctx, data.dishId, data.file));
+    } catch (error) {
+      if (error instanceof DishImageError) return fail(error.code);
+      throw error;
+    }
+  }) as Promise<UploadDishImageResult>;
+}
+
+/** Retire la photo d'un plat (fichier supprimé, image_key à null). Manager minimum. */
+export async function removeDishImage(orgSlug: string, input: unknown): Promise<MutationResult> {
+  return handle(orgSlug, "manager", removeDishImageSchema, input, (ctx, data) =>
+    removeStoredDishImage(ctx, data.dishId),
   ) as Promise<MutationResult>;
 }
 

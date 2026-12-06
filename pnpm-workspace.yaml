@@ -14,4 +14,11 @@ allowBuilds:
 # migrations), jamais embarqué dans le build ni exécuté en production. pnpm 12 ne lit plus le
 # champ "pnpm" de package.json : les overrides se déclarent ici.
 overrides:
-  esbuild@<0.25.0: ^0.25.0
+  esbuild@<0.25.0: ^0.28.2
+  # Advisories (Dec 2026): esbuild GHSA-gv7w-rqvm-qjhr (fixed 0.28.1), cross-spawn
+  # CVE-2026-137197/137198/137199 (fixed 7.1.1), flatted GHSA-362p-2g6x-jgj9 / GHSA-2pmx-fqfh-7m9p (fixed 3.5.0),
+  # minimatch GHSA-3924-r96c-gp9w (fixed 11.0.10).
+  esbuild@<0.28.1: ^0.28.2
+  cross-spawn@<7.1.1: ^7.1.2
+  flatted@<3.5.0: ^3.6.1
+  minimatch@>=11.0.0 <11.0.10: ^11.0.10

@@ -1,14 +1,18 @@
 /**
- * Seed de démo (issue #10) : menu public de atlas-marrakech, idempotence, refus d'une base
- * distante. Le seed s'exécute sur la base de TEST (fonction seedDatabase, même code que
+ * Seed de démo (issue #10) : menu public de atlas-marrakech, photos d'exemple, idempotence
+ * (lignes ET fichiers), refus d'une base distante. Le seed s'exécute sur la base de TEST (fonction seedDatabase, même code que
  * pnpm db:seed).
  */
 import { spawnSync } from "node:child_process";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { count, eq } from "drizzle-orm";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { GET as getPublicDishImage } from "@/app/api/public-menu/[slug]/dishes/[dishId]/image/route";
 import { getPublicMenu, type PublicMenu } from "@/features/public-menu";
 import { closePool, db } from "@/lib/db/client";
 import {
@@ -40,23 +44,40 @@ async function rowCounts(): Promise<Record<string, number>> {
   return Object.fromEntries(entries);
 }
 
+let storageDir: string;
+
+/** Nombre de fichiers dans le stockage (récursif). */
+async function storedFileCount(): Promise<number> {
+  const entries = await readdir(storageDir, { recursive: true, withFileTypes: true });
+  return entries.filter((entry) => entry.isFile()).length;
+}
+
 const allDishes = (menu: PublicMenu) =>
   menu.menus.flatMap((section) => section.categories.flatMap((category) => category.dishes));
 
 let atlas: PublicMenu;
 let afterFirstRun: Record<string, number>;
 let afterSecondRun: Record<string, number>;
+let filesAfterFirstRun: number;
+let filesAfterSecondRun: number;
 
 beforeAll(async () => {
+  storageDir = await mkdtemp(path.join(tmpdir(), "ar-demo-seed-"));
+  // Lu au premier usage du stockage (getStorageEnv est paresseux).
+  process.env.STORAGE_LOCAL_PATH = storageDir;
+
   await seedDatabase(db, silent);
   afterFirstRun = await rowCounts();
+  filesAfterFirstRun = await storedFileCount();
   await seedDatabase(db, silent);
   afterSecondRun = await rowCounts();
+  filesAfterSecondRun = await storedFileCount();
   atlas = (await getPublicMenu("atlas-marrakech"))!;
 }, 60_000);
 
 afterAll(async () => {
   await closePool();
+  await rm(storageDir, { recursive: true, force: true });
 });
 
 describe("menu public de atlas-marrakech", () => {
@@ -114,6 +135,53 @@ describe("menu public de atlas-marrakech", () => {
   });
 });
 
+describe("photos d'exemple", () => {
+  const withPhoto = () => allDishes(atlas).filter((dish) => dish.imageUrl !== null);
+
+  it("12 plats sur 15 ont une photo, servie en WebP par la route publique (#58)", async () => {
+    expect(withPhoto()).toHaveLength(12);
+    for (const dish of withPhoto()) {
+      expect(dish.imageUrl).toBe(`/api/public-menu/atlas-marrakech/dishes/${dish.id}/image`);
+      const response = await getPublicDishImage(new Request("http://localhost/api/public-menu"), {
+        params: Promise.resolve({ slug: "atlas-marrakech", dishId: dish.id }),
+      });
+      expect(response.status, dish.name.fr).toBe(200);
+      expect(response.headers.get("Content-Type")).toBe("image/webp");
+      // Même pipeline que l'upload : WebP 1200×900 (pas d'agrandissement), aucune métadonnée.
+      const metadata = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
+      expect([metadata.format, metadata.width, metadata.height]).toEqual(["webp", 1200, 900]);
+      expect(metadata.exif).toBeUndefined();
+    }
+  });
+
+  it("3 plats sans photo : imageUrl null", () => {
+    const withoutPhoto = allDishes(atlas).filter((dish) => dish.imageUrl === null);
+    expect(withoutPhoto.map((dish) => dish.name.fr)).toEqual([
+      "Salade marocaine",
+      "Tajine de kefta aux œufs",
+      "Jus d'orange pressé",
+    ]);
+  });
+
+  it("relancer le seed ne crée aucun fichier en double", () => {
+    expect(filesAfterFirstRun).toBe(12);
+    expect(filesAfterSecondRun).toBe(filesAfterFirstRun);
+  });
+
+  it("stockage vidé (ex. db:reset) : relancer régénère les 12 photos, sans doublon", async () => {
+    for (const entry of await readdir(storageDir)) {
+      await rm(path.join(storageDir, entry), { recursive: true, force: true });
+    }
+    expect(await storedFileCount()).toBe(0);
+
+    await seedDatabase(db, silent);
+
+    expect(await storedFileCount()).toBe(12);
+    const refreshed = (await getPublicMenu("atlas-marrakech"))!;
+    expect(allDishes(refreshed).filter((dish) => dish.imageUrl !== null)).toHaveLength(12);
+  });
+});
+
 describe("idempotence", () => {
   it("relancer le seed ne crée aucune ligne (mêmes comptes)", () => {
     expect(afterSecondRun).toEqual(afterFirstRun);
@@ -141,6 +209,7 @@ describe("idempotence", () => {
       .where(eq(dishes.id, harira!.id));
     expect(row).toEqual({ priceCents: 2500, isAvailable: true });
     expect(await rowCounts()).toEqual(afterFirstRun);
+    expect(await storedFileCount()).toBe(filesAfterFirstRun);
   });
 });
 

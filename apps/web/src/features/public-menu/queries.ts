@@ -3,15 +3,20 @@
  * avant tout accès à la base ; une entrée invalide donne le même résultat qu'un menu absent.
  * TODO(cache) : voir README.md (aucun pattern "use cache" dans le projet pour l'instant).
  */
+import { cache } from "react";
+
 import { getPublicDishImageKey, getPublicMenuBySlug } from "./repository";
 import { dishIdSchema, restaurantSlugSchema } from "./schemas";
 import type { PublicMenu } from "./types";
 
-/** Menu public d'un restaurant publié ; null si slug invalide, inconnu ou non publié. */
-export async function getPublicMenu(slug: string): Promise<PublicMenu | null> {
+/**
+ * Menu public d'un restaurant publié ; null si slug invalide, inconnu ou non publié.
+ * Dédupliqué par requête (React cache) : la page et ses métadonnées ne font qu'une lecture.
+ */
+export const getPublicMenu = cache(async (slug: string): Promise<PublicMenu | null> => {
   const parsed = restaurantSlugSchema.safeParse(slug);
   return parsed.success ? getPublicMenuBySlug(parsed.data) : null;
-}
+});
 
 /**
  * Clé de stockage de la photo publique d'un plat visible ; null sinon.

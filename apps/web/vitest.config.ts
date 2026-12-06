@@ -29,14 +29,20 @@ process.env.DATABASE_URL = testDatabaseUrl;
 
 export default defineConfig({
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // next/font n'existe qu'à la compilation par Next (voir tests/mocks/next-font-google.ts).
+      "next/font/google": fileURLToPath(
+        new URL("./tests/mocks/next-font-google.ts", import.meta.url),
+      ),
+    },
   },
   test: {
     environment: "node",
     // Better Auth est transformé par Vitest (au lieu d'être chargé tel quel depuis node_modules)
     // pour que les tests puissent simuler next/headers, y compris dans son plugin nextCookies.
     server: { deps: { inline: [/better-auth/] } },
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.{ts,tsx}"],
     globalSetup: ["tests/global-setup.ts"],
     // Tous les fichiers partagent la même base : exécution séquentielle.
     fileParallelism: false,

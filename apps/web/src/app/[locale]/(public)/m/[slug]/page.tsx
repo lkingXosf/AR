@@ -1,29 +1,30 @@
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { getPublicMenu } from "@/features/public-menu";
+import { getPublicMenu, PublicMenuContent, publicMenuMetadata } from "@/features/public-menu";
 
-// TODO(public-menu) : UI du menu public (issue dédiée). La lecture est branchée :
-// restaurant inconnu, non publié ou slug invalide -> 404.
+/**
+ * Menu public d'un restaurant, consulté via QR code. Rendu côté serveur ; seuls la navigation
+ * des catégories et la fiche du plat sont interactifs. Restaurant inconnu, non publié ou slug
+ * invalide : 404 traduite (not-found.tsx).
+ */
 export default function PublicMenuPage({ params }: PageProps<"/[locale]/m/[slug]">) {
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">Menu public</h1>
-      <Suspense fallback={<p>Chargement…</p>}>
-        {params.then(({ slug }) => (
-          <PublicMenuPlaceholder slug={slug} />
-        ))}
-      </Suspense>
-    </main>
+    <Suspense fallback={null}>
+      {params.then(({ locale, slug }) => (
+        <PublicMenuContent locale={locale} slug={slug} />
+      ))}
+    </Suspense>
   );
 }
 
-async function PublicMenuPlaceholder({ slug }: { slug: string }) {
-  // Lecture en base à chaque requête (pas encore de cache, voir le README du module) :
-  // sans connection(), Next tenterait de la prérendre (mysql2 lit l'heure courante).
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/m/[slug]">): Promise<Metadata> {
+  const { locale, slug } = await params;
+  // Lecture en base à la requête (mysql2 lit l'heure courante : jamais pendant un prérendu).
   await connection();
-  const menu = await getPublicMenu(slug);
-  if (!menu) notFound();
-  return <p>Restaurant : {menu.restaurant.name} (placeholder)</p>;
+  // Même requête que la page : getPublicMenu est dédupliquée par requête (React cache).
+  return publicMenuMetadata(await getPublicMenu(slug), locale);
 }

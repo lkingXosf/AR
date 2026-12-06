@@ -1,4 +1,7 @@
-import { getPublicDishImage } from "@/features/public-menu";
+// Exception à la règle « index.ts uniquement » : l'index exporte aussi l'UI du menu (modules
+// CSS), qui n'a rien à faire dans le bundle d'une route API (Turbopack refuse le CSS ici).
+// eslint-disable-next-line no-restricted-imports
+import { getPublicDishImage } from "@/features/public-menu/queries";
 import { contentTypeFor, getStorage } from "@/lib/storage";
 import { fileErrorResponse, fileResponse } from "@/lib/storage/response";
 

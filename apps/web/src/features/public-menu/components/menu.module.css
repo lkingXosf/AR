@@ -1,0 +1,889 @@
+/*
+ * Menu public (QR code). Une seule structure HTML, trois présentations choisies par CSS
+ * d'après la taille ET le mode de saisie, jamais d'après le user-agent :
+ *  - téléphone (< 640 px) : en-tête qui se réduit, onglets collants défilants, cartes en liste,
+ *    fiche en bottom sheet plein écran, langues en bas d'écran (zone du pouce) ;
+ *  - tablette (>= 640 px) : grille 2 colonnes, fiche en panneau latéral ; en largeur
+ *    (>= 1024 px) : catégories en colonne latérale, grille 3 colonnes ;
+ *  - ordinateur (>= 1024 px, pointeur fin et survol) : page centrée, navigation latérale fixe,
+ *    fiche en fenêtre modale centrée.
+ * Propriétés logiques partout (start / end) : l'arabe s'affiche de droite à gauche sans règle
+ * dédiée. Mouvement réduit respecté. Cibles tactiles de 44 px minimum.
+ */
+
+.root {
+  /* Carte imprimée : papier crème, encre brun foncé, terre cuite pour l'accent. */
+  --bg: #f7f4ee;
+  --card: #fdfbf7;
+  --raised: #efe9df;
+  --line: rgb(31 27 22 / 0.1);
+  --text: #1f1b16;
+  --text-2: #5e554a;
+  --muted: #736a5e;
+  --accent: #a3431d;
+  --backdrop: rgb(31 27 22 / 0.45);
+  --shadow-float: 0 12px 32px rgb(31 27 22 / 0.14);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 160ms;
+  --enter: 360ms;
+  --touch: 44px;
+  --gutter: 16px;
+  --nav-offset: 112px;
+
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--menu-font-sans), var(--menu-font-arabic), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 22px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  padding-block-end: calc(var(--touch) + 24px + env(safe-area-inset-bottom));
+}
+
+@media (prefers-color-scheme: dark) {
+  .root {
+    --bg: #161513;
+    --card: #1c1a18;
+    --raised: #262421;
+    --line: rgb(239 233 222 / 0.1);
+    --text: #efe9de;
+    --text-2: #b3ab9f;
+    --muted: #958e83;
+    --accent: #e3916a;
+    --backdrop: rgb(0 0 0 / 0.6);
+    --shadow-float: 0 12px 32px rgb(0 0 0 / 0.4);
+  }
+}
+
+/*
+ * L'arabe paraît plus petit que le latin à taille égale : textes de lecture agrandis d'un ou
+ * deux pixels, interlignage plus ouvert.
+ */
+.root[dir="rtl"] {
+  font-size: 16px;
+  line-height: 26px;
+}
+
+.root[dir="rtl"] .dishTitle {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.root[dir="rtl"] .description,
+.root[dir="rtl"] .categoryDescription {
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.root[dir="rtl"] .tab,
+.root[dir="rtl"] .language {
+  font-size: 16px;
+}
+
+.root[dir="rtl"] .categoryTitle {
+  font-size: 22px;
+  line-height: 32px;
+}
+
+.root[dir="rtl"] .eyebrow,
+.root[dir="rtl"] .navHeading {
+  font-size: 14px;
+}
+
+.root[dir="rtl"] .sheetDescription {
+  font-size: 17px;
+  line-height: 28px;
+}
+
+.root *:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* --- En-tête ----------------------------------------------------------------------- */
+
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(24px + env(safe-area-inset-top)) 20px 12px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--menu-font-display), var(--menu-font-arabic), Georgia, serif;
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* --- Navigation des catégories ------------------------------------------------------ */
+
+.nav {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-block-end: 1px solid var(--line);
+  padding-block-start: env(safe-area-inset-top);
+}
+
+/* Nom du restaurant compact : apparaît quand le grand titre a quitté l'écran. */
+.navTitle {
+  display: block;
+  overflow: hidden;
+  max-block-size: 0;
+  opacity: 0;
+  padding-inline: 20px;
+  font-family: var(--menu-font-display), var(--menu-font-arabic), Georgia, serif;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+  transition:
+    max-block-size var(--enter) var(--ease),
+    opacity var(--fast) var(--ease);
+}
+
+.nav[data-condensed="true"] .navTitle {
+  max-block-size: 36px;
+  opacity: 1;
+  padding-block-start: 8px;
+}
+
+.navHeading {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  padding-inline: 12px;
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: 10px;
+  transition:
+    color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.tab[aria-current="true"] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  border-radius: 0;
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--text);
+  }
+}
+
+/* --- Contenu ------------------------------------------------------------------------- */
+
+.main {
+  padding: 8px var(--gutter) 32px;
+}
+
+.menuName {
+  margin: 32px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.category {
+  scroll-margin-block-start: var(--nav-offset);
+  padding-block-start: 24px;
+}
+
+.categoryTitle {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.categoryDescription {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.dishes {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  margin: 48px 0;
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* --- Carte d'un plat ----------------------------------------------------------------- */
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  block-size: 100%;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition:
+    background-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.card:has(.media) {
+  grid-template-columns: minmax(0, 1fr) 96px;
+}
+
+.card:has(.dishButton:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.card:active {
+  transform: scale(0.99);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: var(--raised);
+  }
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.dishRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.dishTitle {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+/* Le bouton couvre toute la carte (pseudo-élément) : une seule cible, nom lu en premier. */
+.dishButton {
+  all: unset;
+  cursor: pointer;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.dishButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.card .dishButton:focus-visible {
+  outline: none;
+}
+
+/* Signature : points de conduite entre le nom et le prix, comme sur une carte imprimée. */
+.leader {
+  flex: 1 1 16px;
+  min-inline-size: 16px;
+  border-block-end: 1px dotted var(--muted);
+  transform: translateY(-4px);
+}
+
+.price {
+  flex: none;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.description {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.badge {
+  align-self: flex-start;
+  margin-block-start: 4px;
+  padding: 2px 8px;
+  color: var(--text-2);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  inline-size: 96px;
+  block-size: 96px;
+  border-radius: 10px;
+  background: var(--raised);
+}
+
+.media img {
+  object-fit: cover;
+}
+
+/* Épuisé : présent et ouvrable, mais en retrait (couleur atténuée, photo désaturée). */
+.card[data-sold-out="true"] .dishTitle,
+.card[data-sold-out="true"] .price {
+  color: var(--muted);
+}
+
+.card[data-sold-out="true"] .media img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* --- Langues --------------------------------------------------------------------------- */
+
+.languages {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--raised);
+  border-radius: 12px;
+}
+
+.languages li {
+  display: flex;
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--touch);
+  min-inline-size: var(--touch);
+  padding-inline: 12px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 8px;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.language[aria-current="true"] {
+  color: var(--text);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(31 27 22 / 0.08);
+}
+
+/* Téléphone : les langues en bas, à portée du pouce. */
+.dock {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-block-start: 1px solid var(--line);
+}
+
+.dock .languages {
+  inline-size: 100%;
+  max-inline-size: 420px;
+}
+
+.dock .languages li {
+  flex: 1;
+}
+
+.dock .language {
+  flex: 1;
+  min-block-size: var(--touch);
+}
+
+.headerLanguages {
+  display: none;
+}
+
+/* --- Fiche du plat (dialog) ------------------------------------------------------------- */
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: calc(100dvh - max(24px, env(safe-area-inset-top)));
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--card);
+  border: 0;
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+  box-shadow: var(--shadow-float);
+}
+
+.sheet::backdrop {
+  background: var(--backdrop);
+}
+
+.sheetGrab {
+  display: flex;
+  justify-content: center;
+  padding-block: 10px 6px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sheetGrab span {
+  inline-size: 40px;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+}
+
+.sheetScroll {
+  block-size: calc(100% - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block-end: calc(24px + env(safe-area-inset-bottom));
+}
+
+.sheetLayout {
+  display: grid;
+}
+
+.sheetMedia {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--raised);
+}
+
+.sheetMedia img {
+  object-fit: cover;
+}
+
+.sheet[data-sold-out="true"] .sheetMedia img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.sheetText {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 20px 8px;
+}
+
+.sheetTitle {
+  margin: 0;
+  font-family: var(--menu-font-display), var(--menu-font-arabic), Georgia, serif;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 500;
+}
+
+.sheetPrice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheetPrice .badge {
+  margin: 0;
+}
+
+.sheetDescription {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch);
+  block-size: var(--touch);
+  padding: 0;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .close:hover {
+    background: var(--raised);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    transition:
+      transform var(--enter) var(--ease),
+      opacity var(--enter) var(--ease),
+      overlay var(--enter) allow-discrete,
+      display var(--enter) allow-discrete;
+  }
+
+  .sheet[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  .sheet[data-dragging="true"] {
+    transition: none;
+  }
+}
+
+/* =====================================================================================
+ * Tablette : grille, fiche en panneau latéral, langues dans l'en-tête.
+ * =================================================================================== */
+@media (min-width: 640px) {
+  .root {
+    --gutter: 32px;
+    --nav-offset: 72px;
+    padding-block-end: 48px;
+  }
+
+  .masthead {
+    padding: calc(40px + env(safe-area-inset-top)) var(--gutter) 20px;
+  }
+
+  .title {
+    font-size: 40px;
+    line-height: 44px;
+  }
+
+  .headerLanguages {
+    display: block;
+  }
+
+  .dock {
+    display: none;
+  }
+
+  .tabs {
+    padding-inline: calc(var(--gutter) - 12px);
+  }
+
+  .nav .navTitle {
+    padding-inline: var(--gutter);
+  }
+
+  /* Hauteur naturelle : une carte sans photo n'est pas étirée à côté d'une carte avec photo. */
+  .dishes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+  }
+
+  /* En grille : photo en haut de la carte, pleine largeur. */
+  .card,
+  .card:has(.media) {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .card .cardBody {
+    padding: 16px;
+  }
+
+  .card .media {
+    order: -1;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+  }
+
+  /* Sans photo : le nom prend la place, la description respire davantage. */
+  .card:not(:has(.media)) .cardBody {
+    padding-block: 20px;
+  }
+
+  .card:not(:has(.media)) .dishTitle {
+    font-family: var(--menu-font-display), var(--menu-font-arabic), Georgia, serif;
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .card:not(:has(.media)) .description {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  /* Fiche : panneau latéral côté fin de ligne. */
+  .sheet {
+    inset: 0 0 0 auto;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    inline-size: min(440px, 100%);
+    block-size: 100dvh;
+    border-radius: 0;
+  }
+
+  .sheetGrab {
+    display: none;
+  }
+
+  .sheetScroll {
+    block-size: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      .sheet[open] {
+        transform: translateX(100%);
+      }
+
+      .root[dir="rtl"] .sheet[open] {
+        transform: translateX(-100%);
+      }
+    }
+  }
+}
+
+/* =====================================================================================
+ * Grand écran (tablette en largeur, ordinateur) : catégories en colonne latérale,
+ * grille 3 colonnes.
+ * =================================================================================== */
+@media (min-width: 1024px) {
+  .root {
+    --nav-offset: 24px;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 40px;
+    align-content: start;
+    padding-inline: var(--gutter);
+  }
+
+  .masthead {
+    grid-column: 1 / -1;
+    padding-inline: 0;
+  }
+
+  .nav {
+    position: sticky;
+    inset-block-start: 24px;
+    align-self: start;
+    padding-block: 12px 0;
+    background: none;
+    border: 0;
+  }
+
+  .navTitle,
+  .nav[data-condensed="true"] .navTitle {
+    display: none;
+  }
+
+  .navHeading {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+    margin: 0 0 8px;
+    padding-inline: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+
+  .tabs {
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .tab {
+    white-space: normal;
+  }
+
+  .tab[aria-current="true"] {
+    color: var(--accent);
+    background: var(--raised);
+    box-shadow: inset 2px 0 0 var(--accent);
+    border-radius: 10px;
+  }
+
+  .root[dir="rtl"] .tab[aria-current="true"] {
+    box-shadow: inset -2px 0 0 var(--accent);
+  }
+
+  .main {
+    padding: 0 0 48px;
+  }
+
+  .category:first-child {
+    padding-block-start: 12px;
+  }
+
+  .dishes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* =====================================================================================
+ * Ordinateur (pointeur fin et survol) : page centrée, cibles plus denses, fiche en modale.
+ * =================================================================================== */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  /* Page pleine largeur (fond continu), contenu centré sur 1240 px par les marges. */
+  .root {
+    --touch: 36px;
+    padding-inline: max(var(--gutter), calc((100% - 1240px) / 2));
+  }
+
+  .title {
+    font-size: 48px;
+    line-height: 52px;
+  }
+
+  .masthead {
+    padding-block: 56px 32px;
+  }
+
+  .sheet {
+    inset: 0;
+    margin: auto;
+    inline-size: min(880px, calc(100vw - 64px));
+    /* fit-content : avec inset: 0, une hauteur auto s'étirerait sur tout l'écran. */
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 64px);
+    border-radius: 16px;
+  }
+
+  .sheetScroll {
+    block-size: auto;
+    max-block-size: calc(100dvh - 64px);
+    padding-block-end: 0;
+  }
+
+  .sheet[data-has-media="true"] .sheetLayout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .sheet[data-has-media="true"] .sheetMedia {
+    aspect-ratio: auto;
+    min-block-size: 440px;
+  }
+
+  .sheet[data-has-media="false"] {
+    inline-size: min(560px, calc(100vw - 64px));
+  }
+
+  .sheetText {
+    padding: 56px 32px 32px;
+  }
+
+  .close {
+    --touch: 40px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      .sheet[open],
+      .root[dir="rtl"] .sheet[open] {
+        transform: translateY(8px);
+        opacity: 0;
+      }
+    }
+  }
+}

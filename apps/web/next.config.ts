@@ -63,12 +63,22 @@ function addTailwindToCssPipelines(rules: unknown[]): void {
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+
+  // next/image n'optimise que les photos du menu public (route qui vérifie déjà la
+  // publication), sans paramètre de requête. Aucun autre chemin local, aucune image distante.
+  images: {
+    localPatterns: [{ pathname: "/api/public-menu/**", search: "" }],
+    formats: ["image/avif", "image/webp"],
+  },
   partialPrefetching: true,
 
   // Tailwind CSS v4 avec Turbopack (next dev / next build par défaut).
   turbopack: {
     rules: {
       "*.css": {
+        // Feuilles globales uniquement : sans cette condition, `as: "*.css"` transformerait les
+        // modules CSS (*.module.css) en CSS global, et leurs classes seraient vides.
+        condition: { not: { path: /\.module\.css$/ } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

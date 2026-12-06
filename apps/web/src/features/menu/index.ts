@@ -18,6 +18,8 @@ export {
   uploadDishImage,
 } from "./actions";
 export {
+  DishImageError,
+  processDishImage,
   DISH_IMAGE_MAX_BYTES,
   DISH_IMAGE_MAX_INPUT_PIXELS,
   DISH_IMAGE_MAX_SIDE,

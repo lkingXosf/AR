@@ -78,3 +78,19 @@ jobs:
         run: pnpm build
         env:
           BUILD_TARGET: hostinger
+
+  gpu-worker:
+    name: Worker GPU (tests sans GPU)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/gpu-worker
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntaxe
+        run: python -m compileall -q app worker.py
+      - name: Tests (signature compatible avec l'app web)
+        run: pip install pytest==8.* && python -m pytest -q tests/

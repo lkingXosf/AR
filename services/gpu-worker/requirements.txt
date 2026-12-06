@@ -1,0 +1,6 @@
+# Serveur du modèle (TRELLIS.2 et ses dépendances sont installés par le Dockerfile).
+fastapi==0.115.*
+uvicorn[standard]==0.34.*
+httpx==0.28.*
+pydantic==2.*
+pillow==11.*

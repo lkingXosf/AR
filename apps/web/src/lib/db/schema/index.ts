@@ -9,3 +9,4 @@ export * from "./menu-events";
 export * from "./menu-imports";
 export * from "./billing";
 export * from "./audit";
+export * from "./model-generation";

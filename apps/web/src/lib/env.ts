@@ -42,8 +42,11 @@ const serverSchema = z.object({
   PAYMENT_SECRET_KEY: optionalString,
   PAYMENT_WEBHOOK_SECRET: optionalString,
 
-  // Worker GPU (phase 5)
+  // Worker GPU (phase 5) : "direct" = URL du worker (Bearer GPU_API_KEY) ;
+  // "vast" = routeur Vast.ai Serverless (GPU_API_KEY = clé API Vast, GPU_VAST_ENDPOINT = nom).
+  GPU_PROVIDER: z.enum(["direct", "vast"]).default("direct"),
   GPU_ENDPOINT_URL: optionalUrl,
+  GPU_VAST_ENDPOINT: optionalString,
   GPU_API_KEY: optionalString,
   GPU_WEBHOOK_SECRET: optionalString,
 

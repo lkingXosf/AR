@@ -135,6 +135,13 @@ Les règles sont appliquées dans `features/organizations/actions.ts` (après `r
 - **Quotas** : `checkQuota(ctx, …)` est appelé côté serveur avant chaque création soumise à quota (plats, modèles 3D associés, imports IA) ; l’interface n’est qu’un affichage.
 - **Journal d’audit** (`audit_logs`) : changements de formule demandés (owner), décisions du back-office (auteur = super_admin) et webhooks appliqués. Les métadonnées ne contiennent ni secret ni donnée de paiement.
 
+### Génération 3D (worker GPU)
+
+- **Webhook `/api/webhooks/gpu`** : aucune session. Signature HMAC-SHA256 obligatoire avec `GPU_WEBHOOK_SECRET` (même format que les paiements, `src/lib/webhooks/signature.ts`). Le `.glb` envoyé en binaire est signé **avec son job et sa tentative** (en-têtes `x-ar-job-id` et `x-ar-attempt`) : une signature ne peut pas être rejouée sur une autre génération. Taille plafonnée (15 Mo) et en-tête glTF vérifiés avant tout stockage.
+- **Écritures sans TenantContext** : `applyWorkerUpdate` (`features/model-generation/repository.ts`) ne modifie que le statut de la tentative **en cours** d'une génération active, après vérification de la signature. L'organisation et le restaurant viennent de la ligne enregistrée.
+- **Fichiers** : photos et résultat restent privés (`{org}/{restaurant}/generation/{jobId}/`) jusqu'à la validation par un manager.
+- **Appels sortants** : seulement vers `GPU_ENDPOINT_URL` (configuration serveur), et, en mode Vast.ai, vers l'adresse de worker renvoyée par le routeur authentifié. Le worker n'appelle que son `WEBHOOK_URL` configuré : aucune URL n'est reçue dans une requête.
+
 ### Proxy
 
 `src/proxy.ts` ne vérifie que la **présence** du cookie de session pour rediriger vers la page de connexion. Ce n'est pas un contrôle d'accès : chaque page, action et route serveur appelle `requireTenant()` ou `requireSuperAdmin()`.

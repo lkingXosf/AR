@@ -656,7 +656,21 @@
     "retryNewPhotos": "Retake photos",
     "accepted": "3D model linked to “{dish}”",
     "jobs": "Recent generations",
-    "noJobs": "No generations yet."
+    "noJobs": "No generations yet.",
+    "errors": {
+      "GPU_UNAVAILABLE": "3D generation is not available right now (GPU server not configured or starting up). Try again in a few minutes.",
+      "TOO_MANY_PHOTOS": "4 photos maximum.",
+      "TOO_MANY_JOBS": "Two generations are already running: wait for them to finish.",
+      "NOT_READY": "This model is not ready yet.",
+      "TIMEOUT": "The GPU server did not answer in time. Run the generation again.",
+      "DISPATCH_FAILED": "Could not reach the GPU server. Run the generation again.",
+      "WORKER_ERROR": "The GPU server ran into an error. Run the generation again.",
+      "NO_RESULT": "No model was produced. Run the generation again.",
+      "PHOTOS_MISSING": "The photos of this generation are missing. Take new photos.",
+      "NO_OBJECT": "The dish was not recognised in the photo. Frame it fully, on a plain background.",
+      "OUT_OF_MEMORY": "The GPU server ran out of memory. Run the generation again.",
+      "GENERATION_FAILED": "Generation failed. Try again with another photo."
+    }
   },
   "invitation": {
     "metaTitle": "Invitation",

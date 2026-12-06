@@ -1,0 +1,3 @@
+# PyWorker Vast.ai (installé par le script de démarrage du template Serverless).
+vastai-sdk
+pillow==11.*

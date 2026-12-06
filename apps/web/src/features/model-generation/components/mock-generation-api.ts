@@ -21,6 +21,7 @@ function snapshot(job: MockJob): GenerationJob {
     photoUrls: job.photoUrls,
     realWidthCm: job.realWidthCm,
     error: null,
+    accepted: false,
     glbUrl: null,
     status: "queued",
     progress: 0,
@@ -55,6 +56,7 @@ export function createMockGenerationApi(): ModelGenerationApi {
         glbUrl: null,
         realWidthCm,
         error: null,
+        accepted: false,
         startedAt: Date.now(),
       };
       jobs.set(job.id, job);

@@ -32,20 +32,45 @@ import { cn } from "@/lib/utils/cn";
 import type { GenerationJob } from "../types";
 
 import { createMockGenerationApi } from "./mock-generation-api";
+import { createServerGenerationApi } from "./server-generation-api";
+
+/** Démo (simulation locale) ou données réelles d'un restaurant (worker GPU). */
+export type GenerationSource =
+  { kind: "demo" } | { kind: "live"; orgSlug: string; restaurantId: string };
 
 const MAX_PHOTOS = 4;
 const POLL_INTERVAL_MS = 1500;
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /**
  * Génération d'un modèle 3D depuis des photos du plat : prise de vue (appareil photo du
  * téléphone), suivi du statut par polling, aperçu 3D, puis validation ou relance.
  */
-export function ModelGenerator({ dishes }: { dishes: DishOption[] }) {
+export function ModelGenerator({
+  dishes,
+  source,
+}: {
+  dishes: DishOption[];
+  source: GenerationSource;
+}) {
   const t = useTranslations("modelGeneration");
   const tErrors = useTranslations("errors");
-  // TODO(model-generation) : remplacer par les actions de la plateforme.
-  const api = useMemo(() => createMockGenerationApi(), []);
+  const orgSlug = source.kind === "live" ? source.orgSlug : null;
+  const restaurantId = source.kind === "live" ? source.restaurantId : null;
+  const api = useMemo(
+    () =>
+      orgSlug && restaurantId
+        ? createServerGenerationApi({ orgSlug, restaurantId })
+        : createMockGenerationApi(),
+    [orgSlug, restaurantId],
+  );
+
+  /** Code d'erreur stable → message (propre à la génération, sinon message commun). */
+  function errorMessage(code: string) {
+    const key = `errors.${code}` as "errors.WORKER_ERROR";
+    if (t.has(key)) return t(key);
+    return tErrors.has(code as "UNKNOWN") ? tErrors(code as "UNKNOWN") : tErrors("UNKNOWN");
+  }
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -88,7 +113,7 @@ export function ModelGenerator({ dishes }: { dishes: DishOption[] }) {
       realWidthCm: realWidthCm && realWidthCm > 0 && realWidthCm <= 200 ? realWidthCm : null,
     });
     setPending(false);
-    if (!result.ok) return void toast.error(tErrors("UNKNOWN"));
+    if (!result.ok) return void toast.error(errorMessage(result.error));
     setJob(result.data);
   }
 
@@ -96,7 +121,7 @@ export function ModelGenerator({ dishes }: { dishes: DishOption[] }) {
     if (!job) return;
     const result = await api.retry(job.id);
     if (result.ok) setJob(result.data);
-    else toast.error(tErrors("UNKNOWN"));
+    else toast.error(errorMessage(result.error));
   }
 
   async function accept() {
@@ -104,7 +129,7 @@ export function ModelGenerator({ dishes }: { dishes: DishOption[] }) {
     setPending(true);
     const result = await api.accept(job.id);
     setPending(false);
-    if (!result.ok) return void toast.error(tErrors("UNKNOWN"));
+    if (!result.ok) return void toast.error(errorMessage(result.error));
     toast.success(t("accepted", { dish: dishName(job.dishId) }));
     reset();
   }
@@ -129,6 +154,9 @@ export function ModelGenerator({ dishes }: { dishes: DishOption[] }) {
             )}
             <span aria-live="polite">{t(`status.${job.status}`)}</span>
           </CardTitle>
+          {job.status === "failed" && job.error && (
+            <p className="text-sm text-destructive">{errorMessage(job.error)}</p>
+          )}
           <p className="text-sm text-muted-foreground">{dishName(job.dishId)}</p>
         </CardHeader>
         <CardContent className="space-y-5">

@@ -45,7 +45,7 @@ export default async function DemoModelsPage() {
           <ModelsManager source={{ kind: "demo" }} initialModels={models} dishes={options} />
         </TabsContent>
         <TabsContent value="generate">
-          <ModelGenerator dishes={options} />
+          <ModelGenerator dishes={options} source={{ kind: "demo" }} />
         </TabsContent>
       </Tabs>
     </>

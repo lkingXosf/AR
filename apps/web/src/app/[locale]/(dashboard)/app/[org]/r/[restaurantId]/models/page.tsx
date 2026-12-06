@@ -44,7 +44,7 @@ async function ModelsLoader({ params }: Pick<Props, "params">) {
         />
       </TabsContent>
       <TabsContent value="generate">
-        <ModelGenerator dishes={dishes} />
+        <ModelGenerator dishes={dishes} source={{ kind: "live", orgSlug: org, restaurantId }} />
       </TabsContent>
     </Tabs>
   );

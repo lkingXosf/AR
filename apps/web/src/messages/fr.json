@@ -656,7 +656,21 @@
     "retryNewPhotos": "Reprendre des photos",
     "accepted": "Modèle 3D associé à « {dish} »",
     "jobs": "Générations récentes",
-    "noJobs": "Aucune génération pour l'instant."
+    "noJobs": "Aucune génération pour l'instant.",
+    "errors": {
+      "GPU_UNAVAILABLE": "La génération 3D n'est pas disponible pour le moment (serveur GPU non configuré ou en cours de démarrage). Réessayez dans quelques minutes.",
+      "TOO_MANY_PHOTOS": "4 photos au maximum.",
+      "TOO_MANY_JOBS": "Deux générations sont déjà en cours : attendez qu'elles se terminent.",
+      "NOT_READY": "Ce modèle n'est pas encore prêt.",
+      "TIMEOUT": "Le serveur GPU n'a pas répondu à temps. Relancez la génération.",
+      "DISPATCH_FAILED": "Impossible de joindre le serveur GPU. Relancez la génération.",
+      "WORKER_ERROR": "Le serveur GPU a rencontré une erreur. Relancez la génération.",
+      "NO_RESULT": "Aucun modèle n'a été produit. Relancez la génération.",
+      "PHOTOS_MISSING": "Les photos de cette génération sont introuvables. Reprenez des photos.",
+      "NO_OBJECT": "Le plat n'a pas été reconnu sur la photo. Cadrez-le entièrement, sur un fond uni.",
+      "OUT_OF_MEMORY": "Le serveur GPU manque de mémoire. Relancez la génération.",
+      "GENERATION_FAILED": "La génération a échoué. Relancez avec une autre photo."
+    }
   },
   "invitation": {
     "metaTitle": "Invitation",

@@ -25,12 +25,13 @@ export function DishDialogHost({
   dishes,
   labels,
   children,
-}: {
+}: Readonly<{
   dishes: Record<string, DishView>;
   labels: DishDialogLabels;
   children: ReactNode;
-}) {
+}>) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -61,27 +62,49 @@ export function DishDialogHost({
     trigger?.focus();
   }, []);
 
-  useEffect(() => () => void (document.documentElement.style.overflow = ""), []);
+  // Page libérée si le composant disparaît fiche ouverte.
+  useEffect(
+    () => () => {
+      document.documentElement.style.overflow = "";
+    },
+    [],
+  );
 
-  function openFrom(event: React.MouseEvent<HTMLDivElement>) {
-    const trigger = (event.target as HTMLElement).closest<HTMLElement>("[data-dish-id]");
-    const id = trigger?.dataset.dishId;
-    if (!trigger || !id || !dishes[id]) return;
-    triggerRef.current = trigger;
-    setOpenId(id);
-  }
+  // Délégation : un clic (souris, toucher, ou Entrée / Espace sur le <button> du plat) sur un
+  // [data-dish-id] ouvre sa fiche. Écouteur natif : les déclencheurs sont des boutons rendus
+  // côté serveur, le conteneur lui-même n'est pas interactif.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const openFrom = (event: MouseEvent) => {
+      const trigger = (event.target as HTMLElement).closest<HTMLElement>("[data-dish-id]");
+      const id = trigger?.dataset.dishId;
+      if (!trigger || !id || !dishes[id]) return;
+      triggerRef.current = trigger;
+      setOpenId(id);
+    };
+    host.addEventListener("click", openFrom);
+    return () => host.removeEventListener("click", openFrom);
+  }, [dishes]);
 
-  // Clic sur le fond (le <dialog> lui-même, hors de son contenu) : fermeture.
-  function closeOnBackdrop(event: React.MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) close();
-  }
+  // Clic sur le fond (le <dialog> lui-même, hors de son contenu) : fermeture. Au clavier,
+  // Échap (natif) et le bouton « Fermer » jouent ce rôle.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const closeOnBackdrop = (event: MouseEvent) => {
+      if (event.target === dialog) close();
+    };
+    dialog.addEventListener("click", closeOnBackdrop);
+    return () => dialog.removeEventListener("click", closeOnBackdrop);
+  }, [close]);
 
   // --- Glissement vers le bas (téléphone uniquement) -------------------------------------
   function startDrag(event: React.PointerEvent<HTMLDivElement>) {
     if (!window.matchMedia(PHONE_QUERY).matches) return;
     drag.current = { startY: event.clientY, dy: 0 };
     event.currentTarget.setPointerCapture(event.pointerId);
-    dialogRef.current?.setAttribute("data-dragging", "true");
+    if (dialogRef.current) dialogRef.current.dataset.dragging = "true";
   }
 
   function moveDrag(event: React.PointerEvent<HTMLDivElement>) {
@@ -97,13 +120,13 @@ export function DishDialogHost({
     const dialog = dialogRef.current;
     drag.current = null;
     if (!state || !dialog) return;
-    dialog.removeAttribute("data-dragging");
+    delete dialog.dataset.dragging;
     dialog.style.transform = "";
     if (state.dy > DRAG_CLOSE_DISTANCE) close();
   }
 
   return (
-    <div onClick={openFrom}>
+    <div ref={hostRef}>
       {children}
       <dialog
         ref={dialogRef}
@@ -112,7 +135,6 @@ export function DishDialogHost({
         data-sold-out={dish ? !dish.isAvailable : undefined}
         data-has-media={dish ? dish.imageUrl !== null : undefined}
         onClose={handleClosed}
-        onClick={closeOnBackdrop}
       >
         {dish && (
           <>

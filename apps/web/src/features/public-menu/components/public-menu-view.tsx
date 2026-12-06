@@ -16,7 +16,7 @@ const TITLE_ID = "menu-restaurant-name";
  * Menu public complet (composant serveur). Seuls la navigation des catégories et la fiche du
  * plat sont des composants client ; tout le reste est du HTML rendu côté serveur.
  */
-export function PublicMenuView({ menu, locale }: { menu: PublicMenu; locale: string }) {
+export function PublicMenuView({ menu, locale }: Readonly<{ menu: PublicMenu; locale: string }>) {
   const view = buildMenuView(menu, locale);
   const strings = MENU_STRINGS[view.locale];
   const dir = directionOf(view.locale);
@@ -107,7 +107,7 @@ export function PublicMenuView({ menu, locale }: { menu: PublicMenu; locale: str
 }
 
 /** Carte d'un plat : le bouton (nom) couvre toute la carte et ouvre la fiche. */
-function DishCard({ dish, soldOutLabel }: { dish: DishView; soldOutLabel: string }) {
+function DishCard({ dish, soldOutLabel }: Readonly<{ dish: DishView; soldOutLabel: string }>) {
   return (
     <article className={styles.card} data-sold-out={!dish.isAvailable}>
       <div className={styles.cardBody}>
@@ -153,12 +153,12 @@ function LanguageSwitcher({
   current,
   locales,
   label,
-}: {
+}: Readonly<{
   slug: string;
   current: string;
   locales: string[];
   label: string;
-}) {
+}>) {
   if (locales.length < 2) return null;
   return (
     <nav aria-label={label}>

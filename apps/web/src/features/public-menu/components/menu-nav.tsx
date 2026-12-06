@@ -17,13 +17,13 @@ export function MenuNav({
   restaurantName,
   heading,
   titleId,
-}: {
+}: Readonly<{
   items: MenuNavItem[];
   restaurantName: string;
   heading: string;
   /** id du grand titre de l'en-tête, observé pour réduire la barre. */
   titleId: string;
-}) {
+}>) {
   const [active, setActive] = useState(items[0]?.anchor ?? "");
   const [condensed, setCondensed] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);

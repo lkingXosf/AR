@@ -33,7 +33,7 @@ CREATE TABLE `subscriptions` (
 	`organization_id` varchar(36) NOT NULL,
 	`plan_id` varchar(32) NOT NULL,
 	`status` varchar(16) NOT NULL,
-	`current_period_end` timestamp(3) NOT NULL,
+	`current_period_end` timestamp(3),
 	`provider` varchar(32) NOT NULL DEFAULT 'manual',
 	`provider_ref` varchar(191),
 	`requested_plan_id` varchar(32),

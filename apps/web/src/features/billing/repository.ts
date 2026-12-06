@@ -101,7 +101,7 @@ export async function setRequestedPlan(ctx: TenantContext, planId: string | null
     organizationId: ctx.organizationId,
     planId: "free",
     status: "active",
-    currentPeriodEnd: new Date(Date.UTC(2100, 0, 1)),
+    currentPeriodEnd: null,
     requestedPlanId: planId,
   });
 }
@@ -154,7 +154,7 @@ export async function upsertSubscription(
     organizationId,
     planId: values.planId ?? "free",
     status: values.status ?? "active",
-    currentPeriodEnd: values.currentPeriodEnd ?? new Date(Date.UTC(2100, 0, 1)),
+    currentPeriodEnd: values.currentPeriodEnd ?? null,
     provider: values.provider ?? "manual",
     providerRef: values.providerRef ?? null,
     requestedPlanId: values.requestedPlanId ?? null,

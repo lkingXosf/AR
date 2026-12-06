@@ -4,6 +4,10 @@
  * Seule la session est simulée.
  */
 import { and, eq } from "drizzle-orm";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/headers", async () => (await import("./session-mock")).nextHeadersModule);
@@ -70,7 +74,12 @@ async function reviewedImport(tenant: Tenant): Promise<string> {
   return id;
 }
 
+let storageDir: string;
+
 beforeAll(async () => {
+  // Stockage isolé (la route de suivi lit le stockage ; .env.local peut en définir un autre).
+  storageDir = await mkdtemp(path.join(tmpdir(), "ar-menu-import-"));
+  process.env.STORAGE_LOCAL_PATH = storageDir;
   a = await createTenantFixture("manager");
   b = await createTenantFixture("owner");
   menuA = (await createMenuFixture(a)).menuId;
@@ -79,6 +88,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await closePool();
+  await rm(storageDir, { recursive: true, force: true });
 });
 
 describe("confirmMenuImport", () => {
@@ -93,6 +103,7 @@ describe("confirmMenuImport", () => {
       .from(categories)
       .where(and(eq(categories.menuId, menuA), eq(categories.organizationId, a.organizationId)))
       .orderBy(categories.position)
+      .limit(1)
       .offset(1);
     expect(category!.name).toEqual({ fr: "Tajines", ar: "طواجين" });
     expect(category!.position).toBe(1); // après la catégorie existante

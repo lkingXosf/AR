@@ -56,7 +56,8 @@ export const subscriptions = mysqlTable(
       .notNull()
       .references(() => plans.id),
     status: varchar("status", { length: 16 }).$type<SubscriptionStatusValue>().notNull(),
-    currentPeriodEnd: timestamp("current_period_end", { fsp: 3 }).notNull(),
+    /** Fin de la période payée ; null = sans échéance (formule gratuite). */
+    currentPeriodEnd: timestamp("current_period_end", { fsp: 3 }),
     provider: varchar("provider", { length: 32 }).notNull().default("manual"),
     /** Identifiant chez le fournisseur de paiement (null en facturation manuelle). */
     providerRef: varchar("provider_ref", { length: 191 }),

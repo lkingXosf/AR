@@ -908,7 +908,7 @@
           "name": "current_period_end",
           "type": "timestamp(3)",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "provider": {

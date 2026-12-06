@@ -44,27 +44,40 @@ Créés par `pnpm db:seed`, mot de passe **`password1234`** pour tous (emails d�
 
 Ces comptes n'existent que sur la base **locale** (le seed refuse toute autre base) : ne jamais les recréer en production. `admin@ar.test` est le seul compte du seed avec `is_super_admin = true` ; pour créer un super admin en production, voir [docs/security.md](docs/security.md#back-office-super-admin).
 
+### Restaurant de démo (base locale)
+
+Le seed crée aussi des menus réalistes. Données : `apps/web/scripts/seed-data/` ; logique : `apps/web/scripts/lib/seed.ts`.
+
+| Restaurant      | Slug              | Menu public (`pnpm dev`)                   | Contenu                                                                                                                                                                            |
+| --------------- | ----------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Atlas Marrakech | `atlas-marrakech` | http://localhost:3000/fr/m/atlas-marrakech | Publié, MAD, FR/AR/EN. Carte : 3 catégories (Entrées, Plats, Desserts & boissons), 15 plats, dont 2 épuisés (Tanjia, Chebakia). Menu Ramadan **inactif** (2 plats, jamais public). |
+| Babel Paris     | `babel-paris`     | http://localhost:3000/fr/m/babel-paris     | Publié, EUR, FR/EN. Menu court et différent (2 plats), pour vérifier l'isolation.                                                                                                  |
+
+- Les versions `/ar/m/atlas-marrakech` (de droite à gauche) et `/en/m/atlas-marrakech` utilisent les mêmes données.
+- **Idempotent** : relancer `pnpm db:seed` ne crée aucun doublon. Menus, catégories et plats sont retrouvés par leur nom FR et **mis à jour** (textes, prix, disponibilité, ordre). Pour tout remettre à zéro : `pnpm db:reset`.
+- **Photos d'exemple** : pas encore dans le seed. Elles arriveront avec l'upload des photos (PR #60) : images générées localement, sans texte ni téléchargement, passées par le même pipeline que l'upload. 12 plats sur 15 auront une photo.
+
 Babel Group sert à vérifier l'isolation : aucun compte Atlas ne doit voir ses données. En local, les emails (vérification, réinitialisation, invitation) ne sont pas envoyés : avec `EMAIL_DRIVER=console`, leurs liens s'affichent dans le terminal de `pnpm dev`.
 
 ## Scripts
 
-| Script                 | Rôle                                                                    |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `pnpm dev`             | Lance l'app web en développement                                        |
-| `pnpm build`           | Build de production : Turbopack, ou webpack si `BUILD_TARGET=hostinger` |
-| `pnpm build:hostinger` | Build de production pour Hostinger (webpack, parallélisme limité)       |
-| `pnpm start`           | Démarre l'app buildée                                                   |
-| `pnpm lint`            | ESLint (dont les règles d'accès à la base et d'import entre modules)    |
-| `pnpm typecheck`       | Vérification TypeScript                                                 |
-| `pnpm test`            | Tests Vitest, dont les tests d'isolation multi-tenant (base `_test`)    |
-| `pnpm format`          | Formate tout le repo avec Prettier                                      |
-| `pnpm db:up`           | Démarre MySQL local (Docker)                                            |
-| `pnpm db:down`         | Arrête MySQL local (les données restent dans le volume)                 |
-| `pnpm db:generate`     | Génère une migration SQL depuis le schéma Drizzle                       |
-| `pnpm db:migrate`      | Applique les migrations en attente                                      |
-| `pnpm db:seed`         | Insère les données de démo                                              |
-| `pnpm db:studio`       | Ouvre Drizzle Studio pour explorer la base                              |
-| `pnpm db:reset`        | Supprime et recrée la base **locale**, puis migrate + seed              |
+| Script                 | Rôle                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm dev`             | Lance l'app web en développement                                                   |
+| `pnpm build`           | Build de production : Turbopack, ou webpack si `BUILD_TARGET=hostinger`            |
+| `pnpm build:hostinger` | Build de production pour Hostinger (webpack, parallélisme limité)                  |
+| `pnpm start`           | Démarre l'app buildée                                                              |
+| `pnpm lint`            | ESLint (dont les règles d'accès à la base et d'import entre modules)               |
+| `pnpm typecheck`       | Vérification TypeScript                                                            |
+| `pnpm test`            | Tests Vitest, dont les tests d'isolation multi-tenant (base `_test`)               |
+| `pnpm format`          | Formate tout le repo avec Prettier                                                 |
+| `pnpm db:up`           | Démarre MySQL local (Docker)                                                       |
+| `pnpm db:down`         | Arrête MySQL local (les données restent dans le volume)                            |
+| `pnpm db:generate`     | Génère une migration SQL depuis le schéma Drizzle                                  |
+| `pnpm db:migrate`      | Applique les migrations en attente                                                 |
+| `pnpm db:seed`         | Insère les données de démo                                                         |
+| `pnpm db:studio`       | Ouvre Drizzle Studio pour explorer la base                                         |
+| `pnpm db:reset`        | Supprime et recrée la base **locale**, vide le stockage local, puis migrate + seed |
 
 ## Déploiement sur Hostinger (Node.js web app)
 

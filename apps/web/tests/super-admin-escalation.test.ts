@@ -112,7 +112,7 @@ describe("aucune écriture de is_super_admin hors du seed", () => {
     ["src/lib/db/schema/auth.ts", "définition de la colonne"],
     ["src/lib/auth/server.ts", "déclaration Better Auth avec input: false"],
     ["src/lib/db/tenant.ts", "lecture dans requireSuperAdmin()"],
-    ["scripts/seed.ts", "seed LOCAL (assertLocalDatabase)"],
+    ["scripts/lib/seed.ts", "seed LOCAL, lancé par scripts/seed.ts après assertLocalDatabase"],
   ]);
 
   /** `isSuperAdmin:` (clé d'objet : values/set/body) ou is_super_admin écrit en SQL. */
@@ -137,7 +137,7 @@ describe("aucune écriture de is_super_admin hors du seed", () => {
     const writers = [...sourceFiles("src"), ...sourceFiles("scripts")].filter((file) =>
       /set\(\{\s*isSuperAdmin/.test(readFileSync(path.join(webRoot, file), "utf8")),
     );
-    expect(writers).toEqual(["scripts/seed.ts"]);
+    expect(writers).toEqual(["scripts/lib/seed.ts"]);
     expect(readFileSync(path.join(webRoot, "scripts/seed.ts"), "utf8")).toContain(
       "assertLocalDatabase(url)",
     );

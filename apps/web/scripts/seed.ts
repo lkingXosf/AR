@@ -1,6 +1,7 @@
 /**
  * pnpm db:seed : données de développement LOCAL (comptes documentés dans le README).
- * - Atlas Food : un owner, un manager et un staff + 1 restaurant (avec un menu vide) ;
+ * - Atlas Food : un owner, un manager et un staff + 1 restaurant dont le menu contient
+ *   15 plats de démo en 3 langues (mêmes données que /demo) ;
  * - Babel Group : un owner + 1 restaurant avec un menu vide (pour vérifier l'isolation à la main) ;
  * - un super_admin du back-office /admin (admin@ar.test), membre d'aucune organisation.
  * is_super_admin n'est écrit QUE par ce script (base locale) : jamais par l'app.
@@ -10,7 +11,17 @@
 import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
 
-import { account, member, menus, organization, restaurants, user } from "../src/lib/db/schema";
+import { DEMO_MENU } from "../src/features/menu/demo-data";
+import {
+  account,
+  categories,
+  dishes,
+  member,
+  menus,
+  organization,
+  restaurants,
+  user,
+} from "../src/lib/db/schema";
 
 import { assertLocalDatabase, connect, loadDatabaseUrl } from "./lib/db";
 
@@ -25,6 +36,8 @@ type SeedMember = { name: string; email: string; role: "owner" | "manager" | "st
 const SEED: {
   organization: { name: string; slug: string };
   members: SeedMember[];
+  /** Remplit le menu avec les 15 plats de démo (src/features/menu/demo-data.ts). */
+  withDemoDishes?: boolean;
   restaurant: {
     name: string;
     slug: string;
@@ -40,6 +53,7 @@ const SEED: {
       { name: "Manager Atlas", email: "manager@atlas.test", role: "manager" },
       { name: "Staff Atlas", email: "staff@atlas.test", role: "staff" },
     ],
+    withDemoDishes: true,
     restaurant: {
       name: "Atlas Marrakech",
       slug: "atlas-marrakech",
@@ -157,18 +171,60 @@ try {
         .values({ id: restaurantId, organizationId, isPublished: true, ...item.restaurant });
     }
 
-    // Menu principal, vide (les plats de démo arrivent avec l'issue #10).
-    const hasMenu = await db
-      .select({ id: menus.id })
-      .from(menus)
-      .where(eq(menus.restaurantId, restaurantId))
-      .limit(1);
-    if (hasMenu.length === 0) {
+    // Menu principal
+    let menuId = (
+      await db
+        .select({ id: menus.id })
+        .from(menus)
+        .where(eq(menus.restaurantId, restaurantId))
+        .limit(1)
+    )[0]?.id;
+    if (!menuId) {
+      menuId = crypto.randomUUID();
       await db.insert(menus).values({
+        id: menuId,
         organizationId,
         restaurantId,
         name: { fr: "Carte", ar: "القائمة", en: "Menu" },
       });
+    }
+
+    // Plats de démo (issue #10) : seulement si le menu n'a encore aucune catégorie.
+    if (item.withDemoDishes) {
+      const hasCategories = await db
+        .select({ id: categories.id })
+        .from(categories)
+        .where(eq(categories.menuId, menuId))
+        .limit(1);
+      if (hasCategories.length === 0) {
+        let dishCount = 0;
+        await db.transaction(async (tx) => {
+          for (const [categoryIndex, category] of DEMO_MENU.categories.entries()) {
+            const categoryId = crypto.randomUUID();
+            await tx.insert(categories).values({
+              id: categoryId,
+              organizationId,
+              menuId,
+              name: category.name,
+              description: Object.keys(category.description).length ? category.description : null,
+              position: categoryIndex,
+            });
+            for (const [dishIndex, dish] of category.dishes.entries()) {
+              await tx.insert(dishes).values({
+                organizationId,
+                categoryId,
+                name: dish.name,
+                description: Object.keys(dish.description).length ? dish.description : null,
+                priceCents: dish.price,
+                isAvailable: dish.isAvailable,
+                position: dishIndex,
+              });
+              dishCount += 1;
+            }
+          }
+        });
+        console.log(`  - menu de démo : ${dishCount} plats (fr / ar / en)`);
+      }
     }
   }
 
